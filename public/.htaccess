@@ -1,0 +1,45 @@
+# ==============================================================
+# .htaccess - SMKN 6 JEMBER PORTAL PENGADUAN PWA
+# Pengalihan HTTPS, MIME Types, Caching, & Keamanan
+# ==============================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1. Paksa HTTPS di Lingkungan Produksi
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 2. Penanganan Scope Service Worker & Routing Aplikasi
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.*)$ index.php [L,QSA]
+</IfModule>
+
+# 3. MIME Types Resmi PWA
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType application/javascript .js
+  AddType image/svg+xml .svg
+  AddType image/png .png
+</IfModule>
+
+# 4. Header Keamanan Service Worker & Cache Control
+<IfModule mod_headers.c>
+  # Service Worker tidak boleh di-cache oleh browser selamanya (max-age 0 agar selalu memeriksa versi terbaru)
+  <Files "service-worker.js">
+    Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
+    Header set Service-Worker-Allowed "/"
+  </Files>
+
+  <Files "manifest.webmanifest">
+    Header set Cache-Control "max-age=3600, must-revalidate"
+    Header set Access-Control-Allow-Origin "*"
+  </Files>
+
+  # Header Keamanan Umum
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

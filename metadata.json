@@ -1,0 +1,6 @@
+{
+  "name": "Portal Pengaduan SMKN 6 Jember PWA",
+  "description": "Portal Pengaduan Sekolah SMK Negeri 6 Jember berbasis PWA untuk Android dan iOS dengan backend PHP Native & MySQL, pelacakan tiket, notifikasi, dan dashboard responsif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

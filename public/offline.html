@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Koneksi Terputus - SMKN 6 Jember</title>
+  <link rel="stylesheet" href="/src/index.css">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 1.25rem;
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    .icon-container {
+      width: 72px;
+      height: 72px;
+      background: #fee2e2;
+      color: #dc2626;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem auto;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 0.85rem 1.25rem;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 0.75rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+      box-sizing: border-box;
+      margin-top: 1.25rem;
+    }
+    .btn:hover {
+      background: #1d4ed8;
+    }
+    .note-box {
+      background: #f1f5f9;
+      border-left: 4px solid #f59e0b;
+      padding: 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      color: #475569;
+      text-align: left;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-container">
+      <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 4.243a9 9 0 01-12.728 0m0 0l2.829-2.829m-2.829 2.829L3 21m2.828-15.364a5 5 0 017.072 0m0 0l2.829 2.829M12 12v.01"/>
+      </svg>
+    </div>
+    <h2 style="margin: 0 0 0.5rem 0; font-size: 1.4rem; color: #0f172a;">Koneksi Internet Terputus</h2>
+    <p style="margin: 0 0 1rem 0; color: #64748b; font-size: 0.95rem; line-height: 1.5;">
+      Perangkat Anda saat ini sedang offline. Pengiriman pengaduan baru, unggah foto bukti, dan pemantauan status tiket membutuhkan koneksi internet yang aktif demi keamanan data.
+    </p>
+
+    <div class="note-box">
+      <strong>Pemberitahuan Keamanan:</strong><br>
+      Untuk menjaga kerahasiaan identitas dan integritas laporan, sistem tidak menyimpan draf pengaduan sensitif di cache lokal bersama. Silakan periksa kembali koneksi Wi-Fi atau paket data seluler Anda.
+    </div>
+
+    <button class="btn" onclick="window.location.reload()">
+      Muat Ulang Halaman
+    </button>
+  </div>
+</body>
+</html>

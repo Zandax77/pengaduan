@@ -15,10 +15,12 @@ import {
   ShieldAlert,
   Clock,
   Sparkles,
-  WifiOff
+  WifiOff,
+  BookOpen
 } from 'lucide-react';
 import { KategoriItem, PengaduanItem, PeranPelapor, SifatLaporan, TingkatUrgensi, SchoolBranding } from '../types/pengaduan';
 import { KATEGORI_LIST, DEFAULT_BRANDING } from '../data/mockData';
+import { CameraCaptureModal } from './CameraCaptureModal';
 
 interface FormPengaduanProps {
   onSubmitPengaduan: (data: Partial<PengaduanItem>) => Promise<PengaduanItem>;
@@ -56,6 +58,7 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
   const [photoError, setPhotoError] = useState<string | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [cameraModalOpen, setCameraModalOpen] = useState(false);
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,11 +99,26 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
   };
 
   const handleRemovePhoto = () => {
+    if (photoPreview && photoPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(photoPreview);
+    }
     setPhotoPreview(null);
     setPhotoFile(null);
     setPhotoError(null);
     if (galleryInputRef.current) galleryInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
+  };
+
+  const handleCapturePhoto = (file: File, previewUrl: string) => {
+    setPhotoFile(file);
+    setPhotoPreview(previewUrl);
+    setPhotoError(null);
+    setCameraModalOpen(false);
+  };
+
+  const handleFallbackToNativeCamera = () => {
+    setCameraModalOpen(false);
+    cameraInputRef.current?.click();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,6 +217,18 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
           <p className="text-xs sm:text-sm text-slate-200 mt-2 leading-relaxed">
             Laporan Anda langsung didistribusikan ke bagian berwenang (Sarpras, Kesiswaan, Kurikulum, BK, Humas, TU) serta dipantau langsung oleh pimpinan sekolah.
           </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <a
+              href="/pamflet-klien.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-semibold backdrop-blur-md transition-all shadow-2xs hover:scale-102"
+              title="Buka atau Cetak Pamflet Panduan Penggunaan Portal Pengaduan"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-amber-300" />
+              <span>Buka Pamflet Panduan (Siap Cetak / PDF)</span>
+            </a>
+          </div>
         </div>
         <div className="absolute right-0 bottom-0 translate-x-8 translate-y-8 w-52 h-52 rounded-full bg-blue-500/25 blur-3xl pointer-events-none"></div>
       </div>
@@ -546,7 +576,7 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
               {/* Option B: Direct Camera Capture */}
               <button
                 type="button"
-                onClick={() => cameraInputRef.current?.click()}
+                onClick={() => setCameraModalOpen(true)}
                 className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/50 rounded-xl text-center transition flex flex-col items-center justify-center gap-2 group active:scale-98"
               >
                 <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-700 flex items-center justify-center transition">
@@ -554,7 +584,7 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
                 </div>
                 <div>
                   <p className="text-xs font-bold text-slate-800">Ambil Foto dengan Kamera</p>
-                  <p className="text-[10px] text-slate-500">Buka kamera belakang smartphone</p>
+                  <p className="text-[10px] text-slate-500">Buka kamera langsung di aplikasi</p>
                 </div>
               </button>
             </div>
@@ -638,6 +668,14 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
         </div>
 
       </form>
+
+      {/* Direct Live Camera Modal */}
+      <CameraCaptureModal
+        isOpen={cameraModalOpen}
+        onClose={() => setCameraModalOpen(false)}
+        onCapture={handleCapturePhoto}
+        onFallbackToNative={handleFallbackToNativeCamera}
+      />
     </div>
   );
 };

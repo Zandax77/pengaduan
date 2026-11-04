@@ -18,7 +18,8 @@ import {
   Lock,
   Volume2,
   VolumeX,
-  Bot
+  Bot,
+  BookOpen
 } from 'lucide-react';
 import { UserSession, SchoolBranding } from '../types/pengaduan';
 
@@ -139,6 +140,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Search className="w-4 h-4" />
                 <span>Lacak Tiket</span>
               </button>
+
+              {/* Pamflet Panduan Sisi Klien */}
+              <a
+                href="/pamflet-klien.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-blue-900 hover:bg-white/60"
+                title="Buka Pamflet Panduan Penggunaan untuk Siswa & Masyarakat"
+              >
+                <BookOpen className="w-4 h-4 text-emerald-600" />
+                <span>Pamflet Panduan</span>
+              </a>
 
               {/* 3. Dashboard Petugas (Hanya terbuka jika akun Petugas / Kepsek / Admin) */}
               {isOfficerOrAdmin && (
@@ -350,6 +363,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <Search className="w-4 h-4" />
               <span>Lacak Tiket Pengaduan</span>
             </button>
+
+            {/* Pamflet Panduan Sisi Klien */}
+            <a
+              href="/pamflet-klien.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 text-slate-700 hover:bg-white/60"
+            >
+              <BookOpen className="w-4 h-4 text-emerald-600" />
+              <span>Pamflet Panduan (Klien)</span>
+            </a>
 
             {/* Dashboard: only if logged in as officer/admin */}
             {isOfficerOrAdmin && (

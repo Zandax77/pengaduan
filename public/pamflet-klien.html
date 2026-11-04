@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pamflet Panduan Penggunaan Portal Pengaduan - SMKN 6 Jember</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --primary-light: #3b82f6;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: var(--slate-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Floating Toolbar */
+    .no-print-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .no-print-bar .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .no-print-bar h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .badge-tag {
+      background: #f59e0b;
+      color: #78350f;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-action {
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-print {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .btn-print:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Container */
+    .pamphlet-container {
+      max-width: 960px;
+      margin: 28px auto 60px;
+      padding: 0 16px;
+    }
+
+    /* Card Wrapper */
+    .pamphlet-card {
+      background: white;
+      border-radius: 28px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    /* Header Banner */
+    .pamphlet-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 60%, #0f172a 100%);
+      color: white;
+      padding: 44px 40px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-glow {
+      position: absolute;
+      top: -50px;
+      right: -50px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, rgba(59, 130, 246, 0) 70%);
+      pointer-events: none;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .school-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .school-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .school-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .school-identity-text h2 {
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .school-identity-text p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .main-title {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .main-title span {
+      background: linear-gradient(to right, #60a5fa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-subtext {
+      font-size: 15px;
+      color: #e2e8f0;
+      max-width: 680px;
+      line-height: 1.6;
+    }
+
+    .header-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .meta-chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 32px 40px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .pillar-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    .pillar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .pillar-card:nth-child(1) .pillar-icon { background: #eff6ff; color: #1d4ed8; }
+    .pillar-card:nth-child(2) .pillar-icon { background: #ecfdf5; color: #047857; }
+    .pillar-card:nth-child(3) .pillar-icon { background: #fef3c7; color: #b45309; }
+    .pillar-card:nth-child(4) .pillar-icon { background: #f3e8ff; color: #7e22ce; }
+
+    .pillar-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    /* Body Sections */
+    .pamphlet-body {
+      padding: 40px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .section-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #1e3a8a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .section-heading {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.3px;
+    }
+
+    /* Step-by-Step Flow */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 20px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 22px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .step-item:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.06);
+    }
+
+    .step-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .step-badge .step-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.8;
+      line-height: 1;
+    }
+
+    .step-badge .step-val {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .step-content h4 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+
+    .step-content p {
+      font-size: 13px;
+      color: var(--slate-600);
+      line-height: 1.6;
+    }
+
+    .step-tips-box {
+      margin-top: 12px;
+      background: #f1f5f9;
+      border-left: 3px solid #2563eb;
+      padding: 10px 14px;
+      border-radius: 0 12px 12px 0;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .step-tips-box strong {
+      color: #0f172a;
+    }
+
+    /* Privacy Highlight Card */
+    .privacy-box {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+      border-radius: 24px;
+      color: white;
+      padding: 28px 32px;
+      margin-bottom: 44px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .privacy-col {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .privacy-col h5 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .privacy-col p {
+      font-size: 12px;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    /* Categories Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+
+    .category-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 4px solid #2563eb;
+    }
+
+    .category-card:nth-child(1) { border-top-color: #2563eb; } /* Sarpras */
+    .category-card:nth-child(2) { border-top-color: #ec4899; } /* BK */
+    .category-card:nth-child(3) { border-top-color: #f59e0b; } /* Kesiswaan */
+    .category-card:nth-child(4) { border-top-color: #8b5cf6; } /* Kurikulum */
+    .category-card:nth-child(5) { border-top-color: #06b6d4; } /* TU */
+    .category-card:nth-child(6) { border-top-color: #10b981; } /* Humas */
+
+    .cat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .sla-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #059669;
+      background: #ecfdf5;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .category-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .category-desc {
+      font-size: 12px;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    /* Status Tracking Roadmap */
+    .status-roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+
+    .status-card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .status-card.waiting { border-top: 4px solid #f59e0b; }
+    .status-card.verified { border-top: 4px solid #3b82f6; }
+    .status-card.processing { border-top: 4px solid #6366f1; }
+    .status-card.resolved { border-top: 4px solid #10b981; }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      width: fit-content;
+    }
+
+    .status-card.waiting .status-pill { background: #fef3c7; color: #92400e; }
+    .status-card.verified .status-pill { background: #dbeafe; color: #1e40af; }
+    .status-card.processing .status-pill { background: #e0e7ff; color: #3730a3; }
+    .status-card.resolved .status-pill { background: #d1fae5; color: #065f46; }
+
+    .status-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .status-desc {
+      font-size: 11px;
+      color: var(--slate-600);
+      line-height: 1.4;
+    }
+
+    /* PWA Install Quick Guide */
+    .pwa-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .pwa-col h5 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pwa-col ol {
+      margin-left: 20px;
+      font-size: 12px;
+      color: var(--slate-700);
+      line-height: 1.7;
+    }
+
+    /* FAQ Section */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+
+    .faq-item {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .faq-q {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 12px;
+      color: var(--slate-600);
+      line-height: 1.5;
+    }
+
+    /* Footer / School Contact */
+    .pamphlet-footer {
+      background: #0f172a;
+      color: white;
+      padding: 32px 40px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-left h4 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .footer-left p {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ticket-sample-badge {
+      font-family: 'JetBrains Mono', monospace;
+      background: #1e293b;
+      border: 1px dashed #475569;
+      color: #38bdf8;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .ticket-sample-badge span {
+      display: block;
+      font-size: 10px;
+      color: #94a3b8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin-bottom: 2px;
+    }
+
+    /* =========================================================
+       PRINT STYLESHEET (Optimal for A4 Paper / PDF Export)
+       ========================================================= */
+    @media print {
+      body {
+        background: white !important;
+        color: #0f172a !important;
+        font-size: 11pt !important;
+      }
+
+      .no-print-bar {
+        display: none !important;
+      }
+
+      .pamphlet-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .pamphlet-card {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      .pamphlet-header {
+        background: #1e3a8a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        padding: 24px 20px !important;
+        color: white !important;
+      }
+
+      .header-glow {
+        display: none !important;
+      }
+
+      .main-title {
+        font-size: 20pt !important;
+        color: white !important;
+      }
+      .main-title span {
+        color: #93c5fd !important;
+        -webkit-text-fill-color: initial !important;
+      }
+
+      .pillars-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        padding: 16px 20px !important;
+        gap: 10px !important;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .pillar-card {
+        padding: 12px !important;
+      }
+
+      .pamphlet-body {
+        padding: 24px 20px !important;
+      }
+
+      .steps-container {
+        gap: 12px !important;
+        margin-bottom: 24px !important;
+      }
+
+      .step-item {
+        padding: 14px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .privacy-box {
+        background: #064e3b !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        padding: 18px 20px !important;
+        margin-bottom: 24px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .categories-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+        margin-bottom: 24px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .category-card {
+        padding: 12px !important;
+        border: 1px solid #cbd5e1 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .status-roadmap {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 24px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .pwa-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 16px !important;
+        margin-bottom: 24px !important;
+      }
+
+      .faq-grid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .pamphlet-footer {
+        background: #0f172a !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        padding: 18px 20px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    /* Responsive for Small Mobile */
+    @media (max-width: 768px) {
+      .pillars-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .categories-grid {
+        grid-template-columns: 1fr;
+      }
+      .status-roadmap {
+        grid-template-columns: 1fr 1fr;
+      }
+      .privacy-grid {
+        grid-template-columns: 1fr;
+      }
+      .pwa-box {
+        grid-template-columns: 1fr;
+      }
+      .faq-grid {
+        grid-template-columns: 1fr;
+      }
+      .main-title {
+        font-size: 24px;
+      }
+      .pamphlet-header, .pamphlet-body, .pamphlet-footer {
+        padding: 24px 20px;
+      }
+      .step-item {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Navigation / Action Bar (Hidden upon print) -->
+  <aside aria-label="Aksi Pamflet" class="no-print-bar">
+    <div class="title-group">
+      <span class="badge-tag">Pamflet Resmi</span>
+      <h3>Panduan Penggunaan Portal Pengaduan Siswa & Masyarakat</h3>
+    </div>
+    <div class="btn-group">
+      <a href="/" class="btn-action btn-back">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Buka Aplikasi
+      </a>
+      <button onclick="window.print()" class="btn-action btn-print">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        Cetak / Simpan PDF
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Document Container -->
+  <main class="pamphlet-container">
+    <article class="pamphlet-card">
+
+      <!-- Header Section -->
+      <header class="pamphlet-header">
+        <div class="header-glow"></div>
+        <div class="header-content">
+          <div class="school-identity">
+            <div class="school-logo-wrap">
+              <img src="/icon.svg" alt="Logo SMKN 6 Jember" onerror="this.src='/favicon.png'">
+            </div>
+            <div class="school-identity-text">
+              <h2>SMK NEGERI 6 JEMBER</h2>
+              <p>Portal Pengaduan & Layanan Aspirasi Terpadu Berbasis Digital</p>
+            </div>
+          </div>
+
+          <h1 class="main-title">
+            Panduan Penggunaan Layanan Pengaduan <span>Sisi Klien</span>
+          </h1>
+
+          <p class="header-subtext">
+            Sampaikan aspirasi, keluhan sarana prasarana, konsultasi BK (termasuk pencegahan bullying), kurikulum, kesiswaan, maupun layanan administrasi sekolah secara cepat, transparan, dan terjamin kerahasiaannya.
+          </p>
+
+          <div class="header-meta-tags">
+            <span class="meta-chip">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              Untuk: Siswa • Guru • Wali Murid • Warga
+            </span>
+            <span class="meta-chip">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              Fitur Laporan Anonim & Rahasia
+            </span>
+            <span class="meta-chip">
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+              Dukungan PWA (Android & iOS)
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 4 Pillars Bar -->
+      <section aria-label="Keunggulan Utama" class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon">⚡</div>
+          <div class="pillar-title">Mudah & Cepat</div>
+          <div class="pillar-desc">Tanpa perlu registrasi akun atau login yang rumit untuk melapor. Cukup buka portal langsung isi.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🛡️</div>
+          <div class="pillar-title">100% Terlindungi</div>
+          <div class="pillar-desc">Pilihan mode <strong>Anonim</strong> & <strong>Rahasia</strong> menjamin identitas pelapor tidak bocor ke publik.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">🔍</div>
+          <div class="pillar-title">Lacak Real-Time</div>
+          <div class="pillar-desc">Setiap laporan memiliki <strong>Kode Tiket Unik</strong> untuk memantau tahapan penanganan oleh petugas.</div>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-icon">💬</div>
+          <div class="pillar-title">Tanggapan 2 Arah</div>
+          <div class="pillar-desc">Pelapor dapat berbalas pesan dan mengunggah tambahan klarifikasi langsung di lembar tiket.</div>
+        </div>
+      </section>
+
+      <!-- Main Body Content -->
+      <div class="pamphlet-body">
+
+        <!-- SECTION 1: 5 LANGKAH PENGGUNAAN -->
+        <div class="section-title-wrap">
+          <div class="section-num">1</div>
+          <h3 class="section-heading">5 Langkah Mudah Menyampaikan Pengaduan</h3>
+        </div>
+
+        <div class="steps-container">
+          <!-- Step 1 -->
+          <div class="step-item">
+            <div class="step-badge">
+              <span class="step-label">Step</span>
+              <span class="step-val">01</span>
+            </div>
+            <div class="step-content">
+              <h4>Buka Portal Pengaduan & Pasang di Layar HP</h4>
+              <p>
+                Buka tautan web portal pengaduan SMKN 6 Jember melalui browser Google Chrome (Android) atau Safari (iPhone). Anda dapat langsung mengklik tombol <strong>"Instal Aplikasi"</strong> agar portal terpasang di layar utama HP seperti aplikasi resmi tanpa perlu mendownload dari Play Store / App Store.
+              </p>
+              <div class="step-tips-box">
+                <strong>💡 Tips Hemat Kuota:</strong> Aplikasi PWA ini berukuran sangat ringan (&lt; 2 MB) dan dapat dibuka secara instan setiap saat.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-item">
+            <div class="step-badge">
+              <span class="step-label">Step</span>
+              <span class="step-val">02</span>
+            </div>
+            <div class="step-content">
+              <h4>Pilih Kategori Bidang & Tulis Masalah Secara Jelas</h4>
+              <p>
+                Pilih kategori yang tepat (Sarpras, Bimbingan Konseling, Kesiswaan, Kurikulum, Tata Usaha, atau Humas). Tulis judul yang singkat padat, lalu ceritakan rincian kejadian mencakup: <strong>Apa masalahnya</strong>, <strong>Di mana lokasi spesifiknya</strong> (misal: Lab RPL 2, Kantin Barat, Ruang Kelas X-TKR 1), dan <strong>Kapan kejadian berlangsung</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-item">
+            <div class="step-badge">
+              <span class="step-label">Step</span>
+              <span class="step-val">03</span>
+            </div>
+            <div class="step-content">
+              <h4>Tentukan Tingkat Privasi (Anonim, Rahasia, atau Terbuka)</h4>
+              <p>
+                Pilih peran Anda (Siswa, Guru, Orang Tua / Wali, atau Masyarakat Umum). Tentukan sifat laporan Anda:
+              </p>
+              <div class="step-tips-box">
+                <strong>• Anonim:</strong> Nama dan kontak Anda sama sekali tidak tersimpan di database (100% aman untuk laporan sensitif seperti perundungan/bullying).<br>
+                <strong>• Rahasia:</strong> Nama Anda tercatat di sistem hanya untuk petugas berwenang dan pimpinan sekolah, tidak dipublikasikan ke orang lain.<br>
+                <strong>• Terbuka:</strong> Nama Anda ditampilkan bersama pengaduan.
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-item">
+            <div class="step-badge">
+              <span class="step-label">Step</span>
+              <span class="step-val">04</span>
+            </div>
+            <div class="step-content">
+              <h4>Unggah Foto Bukti & Kirim Laporan</h4>
+              <p>
+                Lampirkan foto pendukung melalui tombol <strong>Ambil Kamera Langsung</strong> atau <strong>Pilih dari Galeri</strong> (format JPG/PNG/WEBP, maksimal 5 MB). Foto yang jelas akan mempercepat waktu tanggap petugas. Setelah lengkap, tekan tombol <strong>"Kirim Pengaduan"</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step-item">
+            <div class="step-badge">
+              <span class="step-label">Step</span>
+              <span class="step-val">05</span>
+            </div>
+            <div class="step-content">
+              <h4>Simpan Kode Tiket & Pantau Perkembangannya</h4>
+              <p>
+                Setelah terkirim, sistem akan memunculkan jendela konfirmasi dengan <strong>Kode Tiket Unik</strong> (Contoh: <code>SMKN6-2026-F982</code>). Tekan <strong>"Salin Kode Tiket"</strong>. Gunakan kode tersebut di menu <strong>Lacak Status</strong> untuk melihat riwayat tindakan penanganan dan berbalas pesan dengan petugas sekolah.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPECIAL PRIVACY & ANTI-BULLYING NOTICE -->
+        <div class="privacy-box">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <span style="font-size: 24px;">🛡️</span>
+            <h4 style="font-size: 18px; font-weight: 800;">Jaminan Keamanan & Perlindungan Khusus Bimbingan Konseling (BK)</h4>
+          </div>
+          <p style="font-size: 13px; color: #a7f3d0; line-height: 1.6;">
+            SMK Negeri 6 Jember berkomitmen menciptakan lingkungan sekolah yang ramah, sehat, dan bebas dari tindakan perundungan (bullying), kekerasan fisik/verbal, serta intoleransi. Jika Anda atau teman Anda mengalami hal tersebut, jangan ragu untuk melapor melalui fitur <strong>Anonim / Rahasia</strong>.
+          </p>
+          <div class="privacy-grid">
+            <div class="privacy-col">
+              <h5>🔒 Tanpa Jejak Identitas</h5>
+              <p>Mode Anonim tidak mewajibkan pengisian nama atau nomor telepon sehingga kerahasiaan Anda terlindungi 100%.</p>
+            </div>
+            <div class="privacy-col">
+              <h5>👥 Konseling Khusus BK</h5>
+              <p>Laporan BK langsung didisposisikan ke guru bimbingan konseling tersertifikasi dengan kode etik kerahasiaan profesional.</p>
+            </div>
+            <div class="privacy-col">
+              <h5>⚖️ Perlindungan Saksi</h5>
+              <p>Sekolah menjamin hak belajar dan perlindungan psikologis bagi seluruh siswa yang berani bersuara.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: 6 KATEGORI PENGADUAN -->
+        <div class="section-title-wrap">
+          <div class="section-num">2</div>
+          <h3 class="section-heading">6 Bidang Layanan Pengaduan</h3>
+        </div>
+
+        <div class="categories-grid">
+          <!-- 1 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang Sarpras</span>
+              <span class="sla-tag">Maks 2 Hari</span>
+            </div>
+            <div class="category-title">Fasilitas & Sarana Prasarana</div>
+            <div class="category-desc">
+              Kerusakan proyektor lab, kursi/meja kelas, AC, lampu padam, kran air toilet, fasilitas lab komputer, dan kebersihan lingkungan sekolah.
+            </div>
+          </div>
+
+          <!-- 2 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang BK</span>
+              <span class="sla-tag">Maks 2 Hari</span>
+            </div>
+            <div class="category-title">Kedisiplinan & Konseling BK</div>
+            <div class="category-desc">
+              Laporan perundungan (bullying), masalah kesehatan mental, kesulitan belajar, kendala pertemanan, dan konsultasi pribadi siswa.
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang Kesiswaan</span>
+              <span class="sla-tag">Maks 3 Hari</span>
+            </div>
+            <div class="category-title">Kegiatan Siswa & Ekstrakurikuler</div>
+            <div class="category-desc">
+              Pelaksanaan kegiatan OSIS, ekstra kurikuler, penertiban tata tertib, keamanan gerbang dan parkir kendaraan, serta lomba kejuruan.
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang Kurikulum</span>
+              <span class="sla-tag">Maks 3 Hari</span>
+            </div>
+            <div class="category-title">Proses Belajar & Kurikulum</div>
+            <div class="category-desc">
+              Jadwal pelajaran produktif, Ujian Kompetensi Keahlian (UKK), penempatan Praktik Kerja Lapangan (PKL/Magang), serta bimbingan materi mapel.
+            </div>
+          </div>
+
+          <!-- 5 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang Tata Usaha</span>
+              <span class="sla-tag">Maks 2 Hari</span>
+            </div>
+            <div class="category-title">Pelayanan Tata Usaha (TU)</div>
+            <div class="category-desc">
+              Pengurusan surat keterangan aktif siswa, legalisir ijazah alumni, perbaikan data NISN/Dapodik, kartu pelajar, dan administrasi keuangan.
+            </div>
+          </div>
+
+          <!-- 6 -->
+          <div class="category-card">
+            <div class="cat-head">
+              <span class="cat-badge">Bidang Humas</span>
+              <span class="sla-tag">Maks 3 Hari</span>
+            </div>
+            <div class="category-title">Humas & Hubungan Industri</div>
+            <div class="category-desc">
+              Kerjasama dengan Dunia Usaha / Dunia Industri (DUDI), kunjungan industri, komunikasi paguyuban orang tua, dan masukan masyarakat umum.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: MEMAHAMI STATUS TIKET -->
+        <div class="section-title-wrap">
+          <div class="section-num">3</div>
+          <h3 class="section-heading">Memahami Alur Status Penanganan Pengaduan</h3>
+        </div>
+
+        <div class="status-roadmap">
+          <div class="status-card waiting">
+            <span class="status-pill">Tahap 1</span>
+            <div class="status-name">Menunggu Verifikasi</div>
+            <div class="status-desc">Laporan baru terkirim dan sedang diperiksa kelengkapannya oleh admin/petugas piket sekolah.</div>
+          </div>
+          <div class="status-card verified">
+            <span class="status-pill">Tahap 2</span>
+            <div class="status-name">Diterima & Disposisi</div>
+            <div class="status-desc">Laporan valid dan telah diserahkan ke penanggung jawab bidang terkait untuk tindak lanjut.</div>
+          </div>
+          <div class="status-card processing">
+            <span class="status-pill">Tahap 3</span>
+            <div class="status-name">Sedang Ditangani</div>
+            <div class="status-desc">Tim teknisi atau petugas sedang mengeksekusi penanganan fisik atau mediasi di lapangan.</div>
+          </div>
+          <div class="status-card resolved">
+            <span class="status-pill">Tahap 4</span>
+            <div class="status-name">Selesai Ditangani</div>
+            <div class="status-desc">Masalah telah terselesaikan. Pelapor dapat membaca catatan penyelesaian yang dilampirkan petugas.</div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: CARA INSTALASI PWA -->
+        <div class="section-title-wrap">
+          <div class="section-num">4</div>
+          <h3 class="section-heading">Cara Memasang Aplikasi di Layar Ponsel (PWA)</h3>
+        </div>
+
+        <div class="pwa-box">
+          <div class="pwa-col">
+            <h5>
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+              Untuk Pengguna Android (Chrome)
+            </h5>
+            <ol>
+              <li>Buka tautan portal pengaduan di browser <strong>Google Chrome</strong>.</li>
+              <li>Akan muncul banner atau tombol <strong>"Instal Aplikasi"</strong> di bagian atas layar.</li>
+              <li>Jika tidak muncul, tap ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas browser.</li>
+              <li>Pilih menu <strong>"Tambahkan ke Layar Utama"</strong> atau <strong>"Instal Aplikasi"</strong>.</li>
+              <li>Ikon Portal SMKN 6 Jember akan langsung tampil di menu aplikasi HP Anda.</li>
+            </ol>
+          </div>
+          <div class="pwa-col">
+            <h5>
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              Untuk Pengguna iPhone / iPad (Safari)
+            </h5>
+            <ol>
+              <li>Buka tautan portal pengaduan di browser <strong>Safari</strong> (bukan Chrome di iOS).</li>
+              <li>Tap tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah mengarah ke atas) di bilah bawah.</li>
+              <li>Gulir menu ke bawah lalu pilih opsi <strong>"Tambah ke Layar Utama"</strong> (Add to Home Screen).</li>
+              <li>Beri nama lalu tap <strong>"Tambah"</strong> (Add) di pojok kanan atas.</li>
+              <li>Aplikasi siap dibuka dalam mode fullscreen tanpa bilah browser.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- SECTION 5: FAQ PELAPOR -->
+        <div class="section-title-wrap">
+          <div class="section-num">5</div>
+          <h3 class="section-heading">Pertanyaan Umum (FAQ)</h3>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <div class="faq-q">❓ Apakah saya harus membuat akun atau login terlebih dahulu?</div>
+            <div class="faq-a">Tidak. Pelapor publik (siswa, guru, wali murid, dan masyarakat) dapat langsung membuat aduan dan memantau tiket tanpa registrasi akun. Fitur login hanya diperuntukkan bagi petugas verifikator, pimpinan sekolah, dan admin.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">❓ Bagaimana jika saya lupa menyimpan Nomor Tiket?</div>
+            <div class="faq-a">Pastikan Anda mencatat atau screenshot nomor tiket saat pengaduan selesai dikirim. Jika menggunakan perangkat yang sama, sistem menyimpan riwayat notifikasi di ikon lonceng pada bilah atas portal.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">❓ Berapa lama waktu yang dibutuhkan sampai aduan selesai?</div>
+            <div class="faq-a">Setiap bidang memiliki Service Level Agreement (SLA) rata-rata 2 hingga 3 hari kerja tergantung tingkat kerusakan fisik atau kompleksitas koordinasi penanganan.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q">❓ Bisakah saya memberikan pesan balasan kepada petugas?</div>
+            <div class="faq-a">Bisa! Pada halaman Lacak Status tiket Anda, terdapat kolom "Tanggapan / Klarifikasi" di mana Anda dapat mengetik pesan balasan langsung kepada petugas penangan.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Info -->
+      <footer class="pamphlet-footer">
+        <div class="footer-left">
+          <h4>Pusat Layanan Aspirasi SMK Negeri 6 Jember</h4>
+          <p>
+            Alamat: Jl. PB Sudirman No. 110, Jember, Jawa Timur<br>
+            Telepon / WhatsApp: (0331) 487535 / 0812-3456-7890<br>
+            Email: pengaduan@smkn6jember.sch.id • Web: smkn6jember.sch.id
+          </p>
+        </div>
+        <div class="footer-right">
+          <div class="ticket-sample-badge">
+            <span>Format Tiket Resmi:</span>
+            SMKN6-2026-XXXX
+          </div>
+        </div>
+      </footer>
+
+    </article>
+  </main>
+
+</body>
+</html>

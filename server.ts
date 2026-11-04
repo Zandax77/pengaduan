@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
 import session from 'express-session';
+// @ts-ignore
 import MySQLStoreFactory from 'express-mysql-session';
 
 dotenv.config();

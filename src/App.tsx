@@ -20,8 +20,6 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useWebPush } from './hooks/useWebPush';
 import { soundEffects } from './utils/audio';
 import { 
-  INITIAL_PENGADUAN, 
-  INITIAL_NOTIFICATIONS,
   DEFAULT_BRANDING 
 } from './data/mockData';
 import { 
@@ -39,7 +37,7 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserSession>({ id: 0, username: 'pelapor_tamu', namaLengkap: 'Pelapor (Masyarakat / Siswa)', role: 'pelapor' });
   const [authChecked, setAuthChecked] = useState(false);
   const [userManagementOpen, setUserManagementOpen] = useState(false);
-  const [trackedTicketId, setTrackedTicketId] = useState<string>('SMKN6-2026-F982');
+  const [trackedTicketId, setTrackedTicketId] = useState<string>('');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(soundEffects.enabled);
 
   // School Branding State (Customizable by Admin)
@@ -59,26 +57,15 @@ export default function App() {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [brandingModalOpen, setBrandingModalOpen] = useState(false);
 
-  // Core Data State (Loaded from LocalStorage or Default Seed Data)
-  const [pengaduanList, setPengaduanList] = useState<PengaduanItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('smkn6_pengaduan_data');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('Failed to load local reports:', e);
-    }
-    return INITIAL_PENGADUAN;
-  });
+  // Data operasional tidak lagi diambil dari LocalStorage/demo seed.
+  // LocalStorage lama dibersihkan agar data usang tidak tampil sebagai data database.
+  const [pengaduanList, setPengaduanList] = useState<PengaduanItem[]>([]);
+  const [notifications, setNotifications] = useState<InAppNotification[]>([]);
 
-  const [notifications, setNotifications] = useState<InAppNotification[]>(() => {
-    try {
-      const saved = localStorage.getItem('smkn6_notifications_data');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('Failed to load local notifications:', e);
-    }
-    return INITIAL_NOTIFICATIONS;
-  });
+  useEffect(() => {
+    localStorage.removeItem('smkn6_pengaduan_data');
+    localStorage.removeItem('smkn6_notifications_data');
+  }, []);
 
   // Pulihkan sesi server ketika aplikasi/PWA dibuka kembali.
   useEffect(() => {
@@ -97,22 +84,6 @@ export default function App() {
       console.warn('LocalStorage save branding failed:', e);
     }
   }, [branding]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('smkn6_pengaduan_data', JSON.stringify(pengaduanList));
-    } catch (e) {
-      console.warn('LocalStorage save failed:', e);
-    }
-  }, [pengaduanList]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('smkn6_notifications_data', JSON.stringify(notifications));
-    } catch (e) {
-      console.warn('LocalStorage save failed:', e);
-    }
-  }, [notifications]);
 
   // PWA & Connectivity Hooks
   const { 
@@ -157,29 +128,42 @@ export default function App() {
     }
   };
 
-  // 1. Submit New Complaint Handler (Plays Apple Success Chime)
+  // 1. Submit pengaduan langsung ke database melalui endpoint PHP.
   const handleSubmitPengaduan = async (data: Partial<PengaduanItem>): Promise<PengaduanItem> => {
-    const randomHex = Math.random().toString(16).substring(2, 6).toUpperCase();
-    const newTicketNumber = `SMKN6-2026-${randomHex}`;
-    const nowIso = new Date().toISOString();
-    const nowReadable = new Date().toLocaleString('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const form = new FormData();
+    form.append('judul', data.judul || '');
+    form.append('kategori_id', String(data.kategoriId || ''));
+    form.append('isi_pengaduan', data.isiPengaduan || '');
+    form.append('lokasi_kejadian', data.lokasiKejadian || '');
+    form.append('tanggal_kejadian', data.tanggalKejadian || '');
+    form.append('tingkat_urgensi', data.tingkatUrgensi || 'sedang');
+    form.append('sifat_laporan', data.sifatLaporan || 'rahasia');
+    form.append('peran_pelapor', data.peranPelapor || 'siswa');
+    form.append('nama_pelapor', data.sifatLaporan === 'anonim' ? '' : data.namaPelapor || '');
+    form.append('kontak_pelapor', data.sifatLaporan === 'anonim' ? '' : data.kontakPelapor || '');
 
-    const newReport: PengaduanItem = {
-      id: `aduan-${Date.now()}`,
-      nomorTiket: newTicketNumber,
-      judul: data.judul || 'Pengaduan Tanpa Judul',
+    if (data.buktiFoto && data.buktiFoto.startsWith('data:')) {
+      const photoBlob = await (await fetch(data.buktiFoto)).blob();
+      form.append('bukti_foto', photoBlob, 'bukti.jpg');
+    }
+
+    const response = await fetch('/api/pengaduan.php', { method: 'POST', body: form, credentials: 'include' });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.status !== 'success' || !result.nomor_tiket) {
+      throw new Error(result.message || 'Pengaduan gagal disimpan ke database.');
+    }
+
+    const now = new Date().toISOString();
+    const savedReport: PengaduanItem = {
+      id: String(result.id || result.nomor_tiket),
+      nomorTiket: result.nomor_tiket,
+      judul: data.judul || '',
       kategoriId: data.kategoriId || 1,
-      kategoriNama: data.kategoriNama || 'Fasilitas & Sarana Prasarana',
+      kategoriNama: data.kategoriNama || '',
       bidang: data.bidang || 'Sarpras',
       isiPengaduan: data.isiPengaduan || '',
-      lokasiKejadian: data.lokasiKejadian || `Lingkungan ${branding.namaSekolah}`,
-      tanggalKejadian: data.tanggalKejadian || new Date().toISOString().split('T')[0],
+      lokasiKejadian: data.lokasiKejadian || '',
+      tanggalKejadian: data.tanggalKejadian || now.slice(0, 10),
       tingkatUrgensi: data.tingkatUrgensi || 'sedang',
       sifatLaporan: data.sifatLaporan || 'rahasia',
       peranPelapor: data.peranPelapor || 'siswa',
@@ -187,46 +171,17 @@ export default function App() {
       kontakPelapor: data.kontakPelapor,
       buktiFoto: data.buktiFoto,
       status: 'menunggu',
-      createdAt: nowIso,
-      updatedAt: nowIso,
+      createdAt: now,
+      updatedAt: now,
       tanggapanList: [],
-      riwayatList: [
-        {
-          id: `r-${Date.now()}`,
-          statusBaru: 'menunggu',
-          catatan: `Pengaduan berhasil disubmit via Portal PWA ${branding.namaSingkat}.`,
-          diubahOleh: 'Sistem',
-          tanggal: nowReadable
-        }
-      ]
+      riwayatList: []
     };
 
-    // Prepend new complaint
-    setPengaduanList((prev) => [newReport, ...prev]);
-
-    // Play pleasant Apple Glass Harmonic Success Chime!
     soundEffects.playSuccessChime();
-
-    // Add In-App Notification
-    const newNotif: InAppNotification = {
-      id: `notif-${Date.now()}`,
-      title: `Pengaduan Baru Terkirim: ${newTicketNumber}`,
-      body: `Laporan Anda telah berhasil dicatat dan didistribusikan ke Petugas ${newReport.bidang}.`,
-      timestamp: 'Baru saja',
-      unread: true,
-      ticketNumber: newTicketNumber
-    };
-    setNotifications((prev) => [newNotif, ...prev]);
-
-    // Send Lockscreen Push if enabled (Sanitized for privacy)
     if (isPushSubscribed) {
-      sendLocalNotification(
-        'Pengaduan Berhasil Terkirim',
-        `Laporan Anda telah masuk ke sistem ${branding.namaSingkat} dan menunggu verifikasi petugas.`
-      );
+      sendLocalNotification('Pengaduan Berhasil Terkirim', `Laporan Anda telah masuk ke sistem ${branding.namaSingkat} dan menunggu verifikasi petugas.`);
     }
-
-    return newReport;
+    return savedReport;
   };
 
   // 2. Update Status Handler (Officer/Admin Action - Plays Apple Notification Chime)

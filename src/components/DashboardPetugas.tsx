@@ -102,7 +102,7 @@ export const DashboardPetugas: React.FC<DashboardPetugasProps> = ({
   const isOverdue = (createdAt: string, status: StatusPengaduan) => {
     if (status === 'selesai' || status === 'ditolak') return false;
     const created = new Date(createdAt).getTime();
-    const now = new Date('2026-11-02T05:00:00Z').getTime(); // Realistic context time
+    const now = Date.now();
     const diffDays = (now - created) / (1000 * 60 * 60 * 24);
     return diffDays >= 3;
   };

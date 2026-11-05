@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { 
-  Search, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  Send, 
-  User, 
-  Shield, 
-  FileText, 
-  Calendar, 
-  MapPin, 
-  Bell, 
+import {
+  Search,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Send,
+  User,
+  Shield,
+  FileText,
+  Calendar,
+  MapPin,
+  Bell,
   ExternalLink,
   ChevronRight,
   MessageSquare,
@@ -111,7 +111,7 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-12 space-y-6">
-      
+
       {/* Search Bar Header - Apple Liquid Glass Style */}
       <div className="liquid-glass-card rounded-3xl p-6 sm:p-7 space-y-4">
         <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mb-1">
@@ -129,7 +129,7 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
               type="text"
               value={ticketInput}
               onChange={(e) => setTicketInput(e.target.value)}
-              placeholder="Contoh: SMKN6-2026-F982"
+              placeholder="Masukkan nomor tiket pengaduan"
               className="w-full text-xs sm:text-sm pl-10 pr-4 py-3 liquid-glass-input rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none uppercase font-mono font-medium"
             />
           </div>
@@ -142,20 +142,9 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
           </button>
         </form>
 
-        {/* Quick Sample Tiket Chips */}
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-          <span className="text-[11px] font-semibold text-slate-400 mr-1">Coba Tiket Demo:</span>
-          {pengaduanList.slice(0, 4).map((p) => (
-            <button
-              key={p.nomorTiket}
-              type="button"
-              onClick={() => handleQuickSelect(p.nomorTiket)}
-              className="px-2.5 py-1 bg-slate-100 hover:bg-blue-100 hover:text-blue-900 border border-slate-200 rounded-lg font-mono text-[11px] font-medium transition"
-            >
-              {p.nomorTiket} ({p.bidang})
-            </button>
-          ))}
-        </div>
+        {pengaduanList.length === 0 && (
+          <p className="mt-3 text-xs text-slate-500">Belum ada data tiket yang tersedia pada sesi ini. Masukkan nomor tiket untuk melakukan pelacakan.</p>
+        )}
 
         {searchError && (
           <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
@@ -168,10 +157,10 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
       {/* Ticket Result Details */}
       {selectedTicket && (
         <div className="space-y-6 animate-fade-in">
-          
+
           {/* Main Status & Progress Stepper Card */}
           <div className="liquid-glass-card rounded-3xl p-6 sm:p-8">
-            
+
             {/* Top Bar of Ticket */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
               <div>
@@ -214,12 +203,7 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
             {/* Visual Step Progress Bar (4 Tahap Penanganan Sekolah) */}
             <div className="py-6">
               <div className="grid grid-cols-4 gap-1 sm:gap-2 text-center">
-                {[
-                  { label: 'Terkirim', desc: 'Menunggu Tim' },
-                  { label: 'Diverifikasi', desc: 'Disposisi Bidang' },
-                  { label: 'Ditangani', desc: 'Tindakan Fisik' },
-                  { label: 'Selesai', desc: 'Laporan Ditutup' }
-                ].map((step, idx) => {
+                {[{ label: 'Terkirim', desc: 'Menunggu Tim' }, { label: 'Diverifikasi', desc: 'Disposisi Bidang' }, { label: 'Ditangani', desc: 'Tindakan Fisik' }, { label: 'Selesai', desc: 'Laporan Ditutup' }].map((step, idx) => {
                   const state = getStepStatus(idx, selectedTicket.status);
                   return (
                     <div key={idx} className="flex flex-col items-center">

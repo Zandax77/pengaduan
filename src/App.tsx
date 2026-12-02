@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { FormPengaduan } from './components/FormPengaduan';
 import { TrackingTiket } from './components/TrackingTiket';
@@ -14,6 +14,7 @@ import { NotificationDrawer } from './components/NotificationDrawer';
 import { LoginModal } from './components/LoginModal';
 import { AdminBrandingModal } from './components/AdminBrandingModal';
 import { AdminUserManagement } from './components/AdminUserManagement';
+import { ChangePasswordModal } from './components/ChangePasswordModal';
 import { ChatbotKepsek } from './components/ChatbotKepsek';
 import { usePWA } from './hooks/usePWA';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -60,6 +61,7 @@ export default function App() {
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [brandingModalOpen, setBrandingModalOpen] = useState(false);
+  const [changePasswordModalOpen, setChangePasswordModalOpen] = useState(false);
 
   // Data operasional tidak lagi diambil dari LocalStorage/demo seed.
   // LocalStorage lama dibersihkan agar data usang tidak tampil sebagai data database.
@@ -75,10 +77,24 @@ export default function App() {
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
       .then(async (r) => { if (!r.ok) return null; const data = await r.json(); return data.user as UserSession | null; })
-      .then((user) => { if (user) setCurrentUser(user); })
+      .then((user) => {
+        if (user) {
+          setCurrentUser(user);
+          if (user.role !== 'pelapor') {
+            setActiveTab('dashboard');
+          }
+        }
+      })
       .catch(() => undefined)
       .finally(() => setAuthChecked(true));
   }, []);
+
+  // Petugas, Kepala Sekolah, dan Admin tidak memiliki menu Aduan dan selalu diarahkan ke Dashboard.
+  useEffect(() => {
+    if (currentUser.role !== 'pelapor' && activeTab === 'form') {
+      setActiveTab('dashboard');
+    }
+  }, [currentUser.role, activeTab]);
 
   // Save changes to LocalStorage
   useEffect(() => {
@@ -101,6 +117,42 @@ export default function App() {
   } = usePWA();
 
   const isOnline = useOnlineStatus();
+  const lastTrackedPageRef = useRef<string>('');
+
+  // Catat statistik kunjungan aplikasi secara anonim ke server.
+  useEffect(() => {
+    if (!authChecked || !isOnline) return;
+    if (lastTrackedPageRef.current === activeTab) return;
+    lastTrackedPageRef.current = activeTab;
+
+    let visitorToken = '';
+    try {
+      visitorToken = localStorage.getItem('smkn6_visitor_token') || '';
+      if (!/^[a-zA-Z0-9_-]{8,64}$/.test(visitorToken)) {
+        visitorToken =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `v_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+        localStorage.setItem('smkn6_visitor_token', visitorToken);
+      }
+    } catch {
+      visitorToken = `v_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const deviceType = width < 768 ? 'mobile' : width < 1024 ? 'tablet' : 'desktop';
+
+    fetch('/api/analytics/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        visitorToken,
+        page: activeTab,
+        deviceType,
+        isPwa: isInstalled
+      })
+    }).catch(() => undefined);
+  }, [authChecked, isOnline, activeTab, isInstalled]);
 
   const {
     isSupported: isPushSupported,
@@ -362,6 +414,7 @@ export default function App() {
         onOpenLoginModal={() => setLoginModalOpen(true)}
         onOpenBrandingModal={() => setBrandingModalOpen(true)}
         onOpenUserManagement={() => setUserManagementOpen(true)}
+        onOpenChangePassword={() => setChangePasswordModalOpen(true)}
         onLogout={handleLogout}
         unreadCount={unreadCount}
         soundEnabled={soundEnabled}
@@ -388,8 +441,8 @@ export default function App() {
           </div>
         )}
         <main className="flex-1 safe-bottom"><div className="max-w-7xl mx-auto w-full px-2 sm:px-4">
-        {/* TAB 1: FORM PENGADUAN (Tampilan Awal Publik) */}
-        {activeTab === 'form' && (
+        {/* TAB 1: FORM PENGADUAN (Khusus Publik / Pelapor) */}
+        {activeTab === 'form' && currentUser.role === 'pelapor' && (
           <FormPengaduan
             onSubmitPengaduan={handleSubmitPengaduan}
             isOnline={isOnline}
@@ -505,6 +558,12 @@ export default function App() {
       />
 
       <AdminUserManagement isOpen={userManagementOpen} onClose={() => setUserManagementOpen(false)} />
+
+      <ChangePasswordModal
+        isOpen={changePasswordModalOpen}
+        onClose={() => setChangePasswordModalOpen(false)}
+        currentUser={currentUser}
+      />
 
       {/* Bottom Footer (Desktop - Liquid Glass style) */}
       <footer className="hidden md:block liquid-glass border-t border-white/60 py-6 text-center text-xs text-slate-500 mt-12">

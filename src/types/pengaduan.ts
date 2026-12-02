@@ -92,3 +92,25 @@ export interface InAppNotification {
   unread: boolean;
   ticketNumber?: string;
 }
+
+export interface VisitorDailyStat {
+  date: string;
+  uniqueVisitors: number;
+  totalHits: number;
+}
+
+export interface VisitorStats {
+  todayUnique: number;
+  todayHits: number;
+  last7DaysUnique: number;
+  monthUnique: number;
+  totalUnique: number;
+  totalHits: number;
+  pwaVisitors: number;
+  devices: {
+    mobile: number;
+    tablet: number;
+    desktop: number;
+  };
+  dailyTrend: VisitorDailyStat[];
+}

@@ -113,6 +113,21 @@ CREATE TABLE IF NOT EXISTS `notifikasi_internal` (
   FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 8. Tabel Statistik Pengunjung Aplikasi
+CREATE TABLE IF NOT EXISTS `visitor_logs` (
+  `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+  `visitor_token` VARCHAR(64) NOT NULL,
+  `visit_date` DATE NOT NULL,
+  `last_page` VARCHAR(30) NOT NULL DEFAULT 'form',
+  `device_type` ENUM('mobile', 'tablet', 'desktop') NOT NULL DEFAULT 'desktop',
+  `is_pwa` TINYINT(1) NOT NULL DEFAULT 0,
+  `hit_count` INT NOT NULL DEFAULT 1,
+  `first_seen_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `last_seen_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uniq_visitor_day` (`visitor_token`, `visit_date`),
+  INDEX `idx_visit_date` (`visit_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Seed Kategori Default Sekolah (aman dijalankan berulang)
 INSERT IGNORE INTO `kategori` (`id`, `nama_kategori`, `bidang_tanggung_jawab`, `deskripsi`, `sla_hari`) VALUES
 (1, 'Fasilitas & Sarana Prasarana', 'Sarpras', 'Kerusakan meja, kursi, proyektor, AC, toilet, lab komputer, dan fasilitas fisik sekolah.', 2),

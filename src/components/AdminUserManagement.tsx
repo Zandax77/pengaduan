@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Users, Plus, RefreshCw, ShieldCheck, UserRound, Power, Upload } from 'lucide-react';
+import { X, Users, Plus, RefreshCw, ShieldCheck, UserRound, Power, Upload, KeyRound } from 'lucide-react';
 
 type Role = 'admin' | 'petugas' | 'kepala_sekolah';
 type Account = {
@@ -81,6 +81,7 @@ export const AdminUserManagement: React.FC<{ isOpen: boolean; onClose: () => voi
   const [email, setEmail] = useState('');
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [resettingId, setResettingId] = useState<number | null>(null);
 
   const loadUsers = async () => {
     setLoading(true);
@@ -201,6 +202,28 @@ export const AdminUserManagement: React.FC<{ isOpen: boolean; onClose: () => voi
       await loadUsers();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Gagal mengubah akun.');
+    }
+  };
+
+  const resetUserPassword = async (user: Account) => {
+    if (!window.confirm(`Reset kata sandi akun @${user.username} (${user.nama_lengkap}) ke password default "Pengaduan26"?`)) {
+      return;
+    }
+    setResettingId(user.id);
+    setError('');
+    setNotice('');
+    try {
+      const r = await fetch(`/api/admin/users/${user.id}/reset-password`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Gagal mereset kata sandi.');
+      setNotice(`Kata sandi akun @${user.username} berhasil direset ke password default: ${data.defaultPassword || 'Pengaduan26'}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Gagal mereset kata sandi.');
+    } finally {
+      setResettingId(null);
     }
   };
 
@@ -367,6 +390,16 @@ export const AdminUserManagement: React.FC<{ isOpen: boolean; onClose: () => voi
                       {user.is_active ? 'AKTIF' : 'NONAKTIF'}
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => resetUserPassword(user)}
+                    disabled={resettingId === user.id}
+                    className="p-2 rounded-lg text-amber-700 hover:bg-amber-50 disabled:opacity-40"
+                    title="Reset password ke default (Pengaduan26)"
+                    aria-label={`Reset password ${user.username}`}
+                  >
+                    <KeyRound className="w-4 h-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => toggleActive(user)}

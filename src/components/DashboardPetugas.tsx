@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { 
   LayoutDashboard, 
   Filter, 
@@ -20,9 +20,15 @@ import {
   Lock,
   LogIn,
   Bot,
-  Sparkles
+  Sparkles,
+  Users,
+  BarChart3,
+  Smartphone,
+  Monitor,
+  Tablet,
+  RefreshCw
 } from 'lucide-react';
-import { BidangSekolah, PengaduanItem, StatusPengaduan, UserSession } from '../types/pengaduan';
+import { BidangSekolah, PengaduanItem, StatusPengaduan, UserSession, VisitorStats } from '../types/pengaduan';
 
 interface DashboardPetugasProps {
   pengaduanList: PengaduanItem[];
@@ -43,6 +49,50 @@ export const DashboardPetugas: React.FC<DashboardPetugasProps> = ({
   onOpenLoginModal,
   onOpenKepsekAI
 }) => {
+  const [filterStatus, setFilterStatus] = useState<string>('semua');
+  const [filterBidang, setFilterBidang] = useState<string>('semua');
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Status update modal state
+  const [activeModalTicket, setActiveModalTicket] = useState<PengaduanItem | null>(null);
+  const [newStatusInput, setNewStatusInput] = useState<StatusPengaduan>('diproses');
+  const [tindakanInput, setTindakanInput] = useState('');
+  const [catatanInput, setCatatanInput] = useState('');
+  const [escalatedAlert, setEscalatedAlert] = useState<string | null>(null);
+
+  const canViewVisitorStats = currentUser.role === 'kepala_sekolah' || currentUser.role === 'admin';
+  const [visitorStats, setVisitorStats] = useState<VisitorStats | null>(null);
+  const [visitorLoading, setVisitorLoading] = useState(false);
+  const [visitorError, setVisitorError] = useState<string | null>(null);
+
+  const fetchVisitorStats = useCallback(async () => {
+    if (!canViewVisitorStats) return;
+    setVisitorLoading(true);
+    setVisitorError(null);
+    try {
+      const res = await fetch('/api/analytics/visitors', { credentials: 'include' });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Endpoint statistik server belum aktif. Restart server backend atau periksa konfigurasi API.');
+      }
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data) {
+        throw new Error(data?.error || `Gagal memuat statistik pengunjung (HTTP ${res.status}).`);
+      }
+      setVisitorStats(data as VisitorStats);
+    } catch (err) {
+      setVisitorError(err instanceof Error ? err.message : 'Gagal memuat statistik pengunjung.');
+    } finally {
+      setVisitorLoading(false);
+    }
+  }, [canViewVisitorStats]);
+
+  useEffect(() => {
+    if (canViewVisitorStats) {
+      fetchVisitorStats();
+    }
+  }, [canViewVisitorStats, fetchVisitorStats]);
+
   // Access Gate for Officers/Admin Only
   if (currentUser.role === 'pelapor') {
     return (
@@ -66,16 +116,6 @@ export const DashboardPetugas: React.FC<DashboardPetugasProps> = ({
       </div>
     );
   }
-  const [filterStatus, setFilterStatus] = useState<string>('semua');
-  const [filterBidang, setFilterBidang] = useState<string>('semua');
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  // Status update modal state
-  const [activeModalTicket, setActiveModalTicket] = useState<PengaduanItem | null>(null);
-  const [newStatusInput, setNewStatusInput] = useState<StatusPengaduan>('diproses');
-  const [tindakanInput, setTindakanInput] = useState('');
-  const [catatanInput, setCatatanInput] = useState('');
-  const [escalatedAlert, setEscalatedAlert] = useState<string | null>(null);
 
   // Filter complaints
   const filteredList = pengaduanList.filter((item) => {
@@ -300,6 +340,177 @@ export const DashboardPetugas: React.FC<DashboardPetugasProps> = ({
           })}
         </div>
       </div>
+
+      {/* Data Statistik Pengunjung Aplikasi (Khusus Kepala Sekolah & Admin) */}
+      {canViewVisitorStats && (
+        <div className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-900">
+                <BarChart3 className="w-4 h-4 text-blue-700" />
+                <span>Statistik Pengunjung Aplikasi</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Rekapitulasi kunjungan unik, akses harian, perangkat, dan penggunaan PWA portal.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={fetchVisitorStats}
+              disabled={visitorLoading}
+              className="h-9 px-3.5 rounded-full bg-white/80 hover:bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs transition self-start sm:self-auto disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${visitorLoading ? 'animate-spin' : ''}`} />
+              <span>{visitorLoading ? 'Memuat...' : 'Perbarui'}</span>
+            </button>
+          </div>
+
+          {visitorError ? (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+              {visitorError}
+            </div>
+          ) : !visitorStats ? (
+            <div className="py-6 text-center text-xs text-slate-400">
+              Memuat statistik pengunjung aplikasi...
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-100">
+                  <span className="text-[11px] font-bold text-blue-700 uppercase tracking-wider block">
+                    Pengunjung Hari Ini
+                  </span>
+                  <div className="text-2xl font-black text-blue-950 mt-1">
+                    {visitorStats.todayUnique.toLocaleString('id-ID')}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    {visitorStats.todayHits.toLocaleString('id-ID')} total kunjungan hari ini
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                  <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider block">
+                    7 Hari Terakhir
+                  </span>
+                  <div className="text-2xl font-black text-indigo-950 mt-1">
+                    {visitorStats.last7DaysUnique.toLocaleString('id-ID')}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">Pengunjung unik mingguan</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                  <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">
+                    Pengunjung Bulan Ini
+                  </span>
+                  <div className="text-2xl font-black text-emerald-950 mt-1">
+                    {visitorStats.monthUnique.toLocaleString('id-ID')}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">Akumulasi bulan berjalan</p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
+                  <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
+                    Total Pengunjung Unik
+                  </span>
+                  <div className="text-2xl font-black text-amber-950 mt-1">
+                    {visitorStats.totalUnique.toLocaleString('id-ID')}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    {visitorStats.totalHits.toLocaleString('id-ID')} total akses • {visitorStats.pwaVisitors} via PWA
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-4">
+                {/* 7-Day Visitor Trend */}
+                <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <TrendingUp className="w-4 h-4 text-blue-700" />
+                      <span>Tren Pengunjung 7 Hari Terakhir</span>
+                    </span>
+                    <span className="text-[10px] text-slate-400">Pengunjung unik / hari</span>
+                  </div>
+
+                  {(() => {
+                    const maxDaily = Math.max(1, ...visitorStats.dailyTrend.map((d) => d.uniqueVisitors));
+                    return (
+                      <div className="grid grid-cols-7 gap-2 items-end h-32 pt-4">
+                        {visitorStats.dailyTrend.map((day) => {
+                          const heightPct = Math.max(8, Math.round((day.uniqueVisitors / maxDaily) * 100));
+                          const label = new Date(`${day.date}T00:00:00`).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'short'
+                          });
+                          return (
+                            <div
+                              key={day.date}
+                              className="flex flex-col items-center justify-end h-full gap-1"
+                              title={`${label}: ${day.uniqueVisitors} pengunjung (${day.totalHits} kunjungan)`}
+                            >
+                              <span className="text-[10px] font-bold text-slate-700">
+                                {day.uniqueVisitors}
+                              </span>
+                              <div className="w-full max-w-[32px] bg-slate-200/80 rounded-lg h-20 flex items-end overflow-hidden">
+                                <div
+                                  className="w-full bg-gradient-to-t from-blue-900 to-blue-500 rounded-lg transition-all duration-300"
+                                  style={{ height: `${day.uniqueVisitors === 0 ? 4 : heightPct}%` }}
+                                />
+                              </div>
+                              <span className="text-[10px] text-slate-500 truncate max-w-full">
+                                {label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Device Distribution */}
+                <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between space-y-3">
+                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-blue-700" />
+                    <span>Perangkat Pengunjung</span>
+                  </span>
+
+                  <div className="space-y-2.5 text-xs">
+                    {[
+                      { label: 'Ponsel (Mobile)', count: visitorStats.devices.mobile, icon: Smartphone, color: 'bg-blue-600' },
+                      { label: 'Komputer / Laptop (PC)', count: visitorStats.devices.desktop, icon: Monitor, color: 'bg-indigo-600' },
+                      { label: 'Tablet', count: visitorStats.devices.tablet, icon: Tablet, color: 'bg-emerald-600' }
+                    ].map((row) => {
+                      const totalDev = Math.max(
+                        1,
+                        visitorStats.devices.mobile + visitorStats.devices.desktop + visitorStats.devices.tablet
+                      );
+                      const pct = Math.round((row.count / totalDev) * 100);
+                      const Icon = row.icon;
+                      return (
+                        <div key={row.label} className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="flex items-center gap-1.5 font-medium text-slate-700">
+                              <Icon className="w-3.5 h-3.5 text-slate-500" />
+                              <span>{row.label}</span>
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              {row.count} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div className={`h-full rounded-full ${row.color}`} style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Filter and Search Controls */}
       <div className="liquid-glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">

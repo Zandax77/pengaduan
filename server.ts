@@ -145,6 +145,34 @@ app.post('/api/auth/logout', (req: AuthRequest, res) => {
   });
 });
 
+app.post('/api/auth/change-password', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const userId = req.session.user!.id;
+    const currentPassword = String(req.body?.currentPassword || '');
+    const newPassword = String(req.body?.newPassword || '');
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Kata sandi saat ini dan kata sandi baru wajib diisi.' });
+    }
+    if (newPassword.length < 10 || newPassword.length > 200) {
+      return res.status(422).json({ error: 'Kata sandi baru minimal 10 karakter.' });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(422).json({ error: 'Kata sandi baru harus berbeda dari kata sandi saat ini.' });
+    }
+    const [rows]: any = await pool.execute('SELECT password_hash FROM users WHERE id = ? AND is_active = 1 LIMIT 1', [userId]);
+    const row = rows[0];
+    if (!row || !(await bcrypt.compare(currentPassword, row.password_hash))) {
+      return res.status(401).json({ error: 'Kata sandi saat ini tidak sesuai.' });
+    }
+    const nextHash = await bcrypt.hash(newPassword, 12);
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [nextHash, userId]);
+    return res.json({ success: true, message: 'Kata sandi berhasil diperbarui.' });
+  } catch (error) {
+    console.error('Change password error:', error);
+    return res.status(500).json({ error: 'Gagal memperbarui kata sandi.' });
+  }
+});
+
 // Hanya administrator yang dapat mengelola akun. Password tidak pernah dikirim ke client.
 app.get('/api/admin/users', requireAdmin, async (_req, res) => {
   try {
@@ -239,6 +267,22 @@ app.put('/api/admin/users/:id', requireAdmin, async (req, res) => {
   } catch (error) { console.error(error); res.status(500).json({ error: 'Gagal memperbarui akun.' }); }
 });
 
+const DEFAULT_RESET_PASSWORD = 'Pengaduan26';
+app.post('/api/admin/users/:id/reset-password', requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'ID pengguna tidak valid.' });
+    const [found]: any = await pool.execute('SELECT id, username FROM users WHERE id = ? LIMIT 1', [id]);
+    if (!found.length) return res.status(404).json({ error: 'Pengguna tidak ditemukan.' });
+    const hash = await bcrypt.hash(DEFAULT_RESET_PASSWORD, 12);
+    await pool.execute('UPDATE users SET password_hash = ? WHERE id = ?', [hash, id]);
+    res.json({ success: true, username: found[0].username, defaultPassword: DEFAULT_RESET_PASSWORD });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    res.status(500).json({ error: 'Gagal mereset kata sandi akun.' });
+  }
+});
+
 // Middleware otorisasi data: petugas dibatasi bidang; admin/kepsek dapat melihat semua.
 app.get('/api/access/scope', requireAuth, (req: AuthRequest, res) => {
   const user = req.session.user!;
@@ -255,6 +299,140 @@ app.get('/api/kepsek/profile', requireAuth, async (req: AuthRequest, res) => {
   } catch (error) {
     console.error('Kepsek profile error:', error);
     res.status(500).json({ error: 'Gagal memuat nama kepala sekolah.' });
+  }
+});
+
+let visitorTableReady = false;
+async function ensureVisitorLogsTable() {
+  if (visitorTableReady) return;
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS visitor_logs (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      visitor_token VARCHAR(64) NOT NULL,
+      visit_date DATE NOT NULL,
+      last_page VARCHAR(30) NOT NULL DEFAULT 'form',
+      device_type ENUM('mobile', 'tablet', 'desktop') NOT NULL DEFAULT 'desktop',
+      is_pwa TINYINT(1) NOT NULL DEFAULT 0,
+      hit_count INT NOT NULL DEFAULT 1,
+      first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_visitor_day (visitor_token, visit_date),
+      INDEX idx_visit_date (visit_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  visitorTableReady = true;
+}
+
+app.post('/api/analytics/visit', async (req, res) => {
+  try {
+    await ensureVisitorLogsTable();
+    const rawToken = String(req.body?.visitorToken || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(rawToken)) {
+      return res.status(400).json({ error: 'Token pengunjung tidak valid.' });
+    }
+    const rawPage = String(req.body?.page || 'form').trim().slice(0, 30) || 'form';
+    const rawDevice = String(req.body?.deviceType || 'desktop').trim();
+    const deviceType = ['mobile', 'tablet', 'desktop'].includes(rawDevice) ? rawDevice : 'desktop';
+    const isPwa = req.body?.isPwa ? 1 : 0;
+
+    await pool.execute(
+      `INSERT INTO visitor_logs (visitor_token, visit_date, last_page, device_type, is_pwa, hit_count)
+       VALUES (?, CURDATE(), ?, ?, ?, 1)
+       ON DUPLICATE KEY UPDATE
+         hit_count = hit_count + 1,
+         last_page = VALUES(last_page),
+         device_type = VALUES(device_type),
+         is_pwa = GREATEST(is_pwa, VALUES(is_pwa)),
+         last_seen_at = CURRENT_TIMESTAMP`,
+      [rawToken, rawPage, deviceType, isPwa]
+    );
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Visitor log error:', error);
+    res.status(500).json({ error: 'Gagal mencatat kunjungan.' });
+  }
+});
+
+app.get('/api/analytics/visitors', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const user = req.session.user!;
+    if (!['admin', 'kepala_sekolah'].includes(user.role)) {
+      return res.status(403).json({ error: 'Statistik pengunjung hanya tersedia untuk Kepala Sekolah dan Administrator.' });
+    }
+    await ensureVisitorLogsTable();
+
+    const [summaryRows]: any = await pool.execute(`
+      SELECT
+        COALESCE(SUM(CASE WHEN visit_date = CURDATE() THEN 1 ELSE 0 END), 0) AS todayUnique,
+        COALESCE(SUM(CASE WHEN visit_date = CURDATE() THEN hit_count ELSE 0 END), 0) AS todayHits,
+        COUNT(DISTINCT CASE WHEN visit_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) THEN visitor_token END) AS last7DaysUnique,
+        COUNT(DISTINCT CASE WHEN YEAR(visit_date) = YEAR(CURDATE()) AND MONTH(visit_date) = MONTH(CURDATE()) THEN visitor_token END) AS monthUnique,
+        COUNT(DISTINCT visitor_token) AS totalUnique,
+        COALESCE(SUM(hit_count), 0) AS totalHits,
+        COUNT(DISTINCT CASE WHEN is_pwa = 1 THEN visitor_token END) AS pwaVisitors
+      FROM visitor_logs
+    `);
+
+    const [deviceRows]: any = await pool.execute(`
+      SELECT device_type, COUNT(DISTINCT visitor_token) AS total
+      FROM visitor_logs
+      GROUP BY device_type
+    `);
+
+    const [trendRows]: any = await pool.execute(`
+      SELECT DATE_FORMAT(visit_date, '%Y-%m-%d') AS d, COUNT(*) AS uniqueVisitors, COALESCE(SUM(hit_count), 0) AS totalHits
+      FROM visitor_logs
+      WHERE visit_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+      GROUP BY visit_date
+      ORDER BY visit_date ASC
+    `);
+
+    const trendMap = new Map<string, { uniqueVisitors: number; totalHits: number }>();
+    for (const r of trendRows) {
+      trendMap.set(String(r.d), {
+        uniqueVisitors: Number(r.uniqueVisitors || 0),
+        totalHits: Number(r.totalHits || 0)
+      });
+    }
+
+    const dailyTrend: { date: string; uniqueVisitors: number; totalHits: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() - i);
+      const yyyy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const key = `${yyyy}-${mm}-${dd}`;
+      const entry = trendMap.get(key);
+      dailyTrend.push({
+        date: key,
+        uniqueVisitors: entry?.uniqueVisitors ?? 0,
+        totalHits: entry?.totalHits ?? 0
+      });
+    }
+
+    const devices = { mobile: 0, tablet: 0, desktop: 0 };
+    for (const d of deviceRows) {
+      if (d.device_type === 'mobile') devices.mobile = Number(d.total || 0);
+      if (d.device_type === 'tablet') devices.tablet = Number(d.total || 0);
+      if (d.device_type === 'desktop') devices.desktop = Number(d.total || 0);
+    }
+
+    const s = summaryRows[0] || {};
+    res.json({
+      todayUnique: Number(s.todayUnique || 0),
+      todayHits: Number(s.todayHits || 0),
+      last7DaysUnique: Number(s.last7DaysUnique || 0),
+      monthUnique: Number(s.monthUnique || 0),
+      totalUnique: Number(s.totalUnique || 0),
+      totalHits: Number(s.totalHits || 0),
+      pwaVisitors: Number(s.pwaVisitors || 0),
+      devices,
+      dailyTrend
+    });
+  } catch (error) {
+    console.error('Visitor stats error:', error);
+    res.status(500).json({ error: 'Gagal memuat statistik pengunjung.' });
   }
 });
 

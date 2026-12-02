@@ -101,11 +101,172 @@ if ($method === 'POST' && $route === '/api/auth/logout') {
     json_response(['success' => true]);
 }
 
+if ($method === 'POST' && $route === '/api/auth/change-password') {
+    $currentUser = require_auth($pdo);
+    $body = read_json_body();
+    $currentPassword = (string)($body['currentPassword'] ?? '');
+    $newPassword = (string)($body['newPassword'] ?? '');
+
+    if ($currentPassword === '' || $newPassword === '') {
+        json_response(['error' => 'Kata sandi saat ini dan kata sandi baru wajib diisi.'], 400);
+    }
+    if (strlen($newPassword) < 10 || strlen($newPassword) > 200) {
+        json_response(['error' => 'Kata sandi baru minimal 10 karakter.'], 422);
+    }
+    if ($currentPassword === $newPassword) {
+        json_response(['error' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.'], 422);
+    }
+
+    $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = ? AND is_active = 1 LIMIT 1');
+    $stmt->execute([(int)$currentUser['id']]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify($currentPassword, (string)$row['password_hash'])) {
+        json_response(['error' => 'Kata sandi saat ini tidak sesuai.'], 401);
+    }
+
+    $nextHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+    $upd = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    $upd->execute([$nextHash, (int)$currentUser['id']]);
+    json_response(['success' => true, 'message' => 'Kata sandi berhasil diperbarui.']);
+}
+
 if ($method === 'GET' && $route === '/api/access/scope') {
     $user = require_auth($pdo);
     json_response([
         'role' => $user['role'],
         'bidang' => $user['role'] === 'petugas' ? $user['bidang'] : 'Semua',
+    ]);
+}
+
+if ($method === 'GET' && $route === '/api/kepsek/profile') {
+    $user = require_auth($pdo);
+    if (!in_array($user['role'], ['admin', 'kepala_sekolah'], true)) {
+        json_response(['error' => 'Akses ditolak.'], 403);
+    }
+    if ($user['role'] === 'kepala_sekolah') {
+        json_response(['namaLengkap' => $user['namaLengkap']]);
+    }
+    $stmt = $pdo->query("SELECT nama_lengkap FROM users WHERE role = 'kepala_sekolah' AND is_active = 1 ORDER BY id ASC LIMIT 1");
+    $row = $stmt->fetch();
+    json_response(['namaLengkap' => is_array($row) ? (string)($row['nama_lengkap'] ?? '') : '']);
+}
+
+function ensure_visitor_logs_table(PDO $pdo): void
+{
+    static $ready = false;
+    if ($ready) {
+        return;
+    }
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS visitor_logs (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            visitor_token VARCHAR(64) NOT NULL,
+            visit_date DATE NOT NULL,
+            last_page VARCHAR(30) NOT NULL DEFAULT 'form',
+            device_type ENUM('mobile', 'tablet', 'desktop') NOT NULL DEFAULT 'desktop',
+            is_pwa TINYINT(1) NOT NULL DEFAULT 0,
+            hit_count INT NOT NULL DEFAULT 1,
+            first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_visitor_day (visitor_token, visit_date),
+            INDEX idx_visit_date (visit_date)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+    $ready = true;
+}
+
+if ($method === 'POST' && $route === '/api/analytics/visit') {
+    ensure_visitor_logs_table($pdo);
+    $body = read_json_body();
+    $rawToken = trim((string)($body['visitorToken'] ?? ''));
+    if (!preg_match('/^[a-zA-Z0-9_-]{8,64}$/', $rawToken)) {
+        json_response(['error' => 'Token pengunjung tidak valid.'], 400);
+    }
+    $rawPage = substr(trim((string)($body['page'] ?? 'form')), 0, 30) ?: 'form';
+    $rawDevice = trim((string)($body['deviceType'] ?? 'desktop'));
+    $deviceType = in_array($rawDevice, ['mobile', 'tablet', 'desktop'], true) ? $rawDevice : 'desktop';
+    $isPwa = !empty($body['isPwa']) ? 1 : 0;
+
+    $stmt = $pdo->prepare("
+        INSERT INTO visitor_logs (visitor_token, visit_date, last_page, device_type, is_pwa, hit_count)
+        VALUES (?, CURDATE(), ?, ?, ?, 1)
+        ON DUPLICATE KEY UPDATE
+            hit_count = hit_count + 1,
+            last_page = VALUES(last_page),
+            device_type = VALUES(device_type),
+            is_pwa = GREATEST(is_pwa, VALUES(is_pwa)),
+            last_seen_at = CURRENT_TIMESTAMP
+    ");
+    $stmt->execute([$rawToken, $rawPage, $deviceType, $isPwa]);
+    json_response(['success' => true]);
+}
+
+if ($method === 'GET' && $route === '/api/analytics/visitors') {
+    $user = require_auth($pdo);
+    if (!in_array($user['role'], ['admin', 'kepala_sekolah'], true)) {
+        json_response(['error' => 'Statistik pengunjung hanya tersedia untuk Kepala Sekolah dan Administrator.'], 403);
+    }
+    ensure_visitor_logs_table($pdo);
+
+    $summaryStmt = $pdo->query("
+        SELECT
+            COALESCE(SUM(CASE WHEN visit_date = CURDATE() THEN 1 ELSE 0 END), 0) AS todayUnique,
+            COALESCE(SUM(CASE WHEN visit_date = CURDATE() THEN hit_count ELSE 0 END), 0) AS todayHits,
+            COUNT(DISTINCT CASE WHEN visit_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) THEN visitor_token END) AS last7DaysUnique,
+            COUNT(DISTINCT CASE WHEN YEAR(visit_date) = YEAR(CURDATE()) AND MONTH(visit_date) = MONTH(CURDATE()) THEN visitor_token END) AS monthUnique,
+            COUNT(DISTINCT visitor_token) AS totalUnique,
+            COALESCE(SUM(hit_count), 0) AS totalHits,
+            COUNT(DISTINCT CASE WHEN is_pwa = 1 THEN visitor_token END) AS pwaVisitors
+        FROM visitor_logs
+    ");
+    $summary = $summaryStmt->fetch() ?: [];
+
+    $deviceStmt = $pdo->query("SELECT device_type, COUNT(DISTINCT visitor_token) AS total FROM visitor_logs GROUP BY device_type");
+    $devices = ['mobile' => 0, 'tablet' => 0, 'desktop' => 0];
+    foreach ($deviceStmt->fetchAll() as $row) {
+        $type = (string)($row['device_type'] ?? '');
+        if (isset($devices[$type])) {
+            $devices[$type] = (int)($row['total'] ?? 0);
+        }
+    }
+
+    $trendStmt = $pdo->query("
+        SELECT DATE_FORMAT(visit_date, '%Y-%m-%d') AS d, COUNT(*) AS uniqueVisitors, COALESCE(SUM(hit_count), 0) AS totalHits
+        FROM visitor_logs
+        WHERE visit_date >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+        GROUP BY visit_date
+        ORDER BY visit_date ASC
+    ");
+    $trendMap = [];
+    foreach ($trendStmt->fetchAll() as $row) {
+        $trendMap[(string)$row['d']] = [
+            'uniqueVisitors' => (int)($row['uniqueVisitors'] ?? 0),
+            'totalHits' => (int)($row['totalHits'] ?? 0),
+        ];
+    }
+
+    $baseDateStr = (string)$pdo->query("SELECT DATE_FORMAT(CURDATE(), '%Y-%m-%d')")->fetchColumn();
+    $baseTs = $baseDateStr !== '' ? strtotime($baseDateStr) : time();
+    $dailyTrend = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $key = date('Y-m-d', strtotime("-{$i} days", $baseTs));
+        $dailyTrend[] = [
+            'date' => $key,
+            'uniqueVisitors' => $trendMap[$key]['uniqueVisitors'] ?? 0,
+            'totalHits' => $trendMap[$key]['totalHits'] ?? 0,
+        ];
+    }
+
+    json_response([
+        'todayUnique' => (int)($summary['todayUnique'] ?? 0),
+        'todayHits' => (int)($summary['todayHits'] ?? 0),
+        'last7DaysUnique' => (int)($summary['last7DaysUnique'] ?? 0),
+        'monthUnique' => (int)($summary['monthUnique'] ?? 0),
+        'totalUnique' => (int)($summary['totalUnique'] ?? 0),
+        'totalHits' => (int)($summary['totalHits'] ?? 0),
+        'pwaVisitors' => (int)($summary['pwaVisitors'] ?? 0),
+        'devices' => $devices,
+        'dailyTrend' => $dailyTrend,
     ]);
 }
 
@@ -256,6 +417,22 @@ if ($method === 'PUT' && preg_match('#^/api/admin/users/(\d+)$#', $route, $m)) {
     json_response(['success' => true]);
 }
 
+if ($method === 'POST' && preg_match('#^/api/admin/users/(\d+)/reset-password$#', $route, $m)) {
+    require_admin($pdo);
+    $id = (int)$m[1];
+    $stmt = $pdo->prepare('SELECT id, username FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    $found = $stmt->fetch();
+    if (!$found) {
+        json_response(['error' => 'Pengguna tidak ditemukan.'], 404);
+    }
+    $defaultPassword = 'Pengaduan26';
+    $hash = password_hash($defaultPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+    $upd = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    $upd->execute([$hash, $id]);
+    json_response(['success' => true, 'username' => (string)$found['username'], 'defaultPassword' => $defaultPassword]);
+}
+
 if ($method === 'POST' && $route === '/api/gemini/chat') {
     $user = require_auth($pdo);
     if (!in_array($user['role'], ['admin', 'kepala_sekolah'], true)) {
@@ -281,19 +458,40 @@ if ($method === 'POST' && $route === '/api/gemini/chat') {
     $complaintsContext = (string)($body['complaintsContext'] ?? '');
     $systemText = $complaintsContext !== '' ? "{$basePrompt}\n\nDATA PENGADUAN:\n{$complaintsContext}" : $basePrompt;
 
-    $contents = array_map(static function ($msg) {
+    $mapped = [];
+    foreach ($messages as $msg) {
+        $text = trim((string)($msg['text'] ?? ''));
+        if ($text === '') {
+            continue;
+        }
         $role = (($msg['role'] ?? '') === 'model' || ($msg['role'] ?? '') === 'assistant') ? 'model' : 'user';
-        return [
+        $mapped[] = [
             'role' => $role,
-            'parts' => [['text' => (string)($msg['text'] ?? '')]],
+            'parts' => [['text' => $text]],
         ];
-    }, $messages);
+    }
+    $firstUserIdx = null;
+    foreach ($mapped as $idx => $entry) {
+        if ($entry['role'] === 'user') {
+            $firstUserIdx = $idx;
+            break;
+        }
+    }
+    $contents = $firstUserIdx !== null ? array_slice($mapped, $firstUserIdx) : $mapped;
+    if (count($contents) === 0) {
+        json_response(['error' => 'Pesan pengguna tidak boleh kosong.'], 400);
+    }
 
     $requestedModel = trim((string)($body['model'] ?? ''));
     $candidates = array_values(array_unique(array_filter([
-        $requestedModel !== '' ? $requestedModel : 'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-flash-latest',
+        $requestedModel !== '' ? $requestedModel : 'gemini-3.6-flash',
+        'gemini-3.6-flash',
+        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.7-flash',
+        'gemini-3.1-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-flash-lite-latest',
     ])));
 
     foreach ($candidates as $candidate) {

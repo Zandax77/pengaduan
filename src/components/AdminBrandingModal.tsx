@@ -113,7 +113,7 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
             Pratinjau Langsung Header Aplikasi:
           </span>
           <div className="bg-white p-3.5 rounded-xl border border-slate-300 shadow-2xs flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center p-1.5 shadow-sm text-white overflow-hidden">
+            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-0.5 shadow-sm overflow-hidden">
               <img src={logoUrl} alt="Logo Sekolah" className="w-full h-full object-contain" />
             </div>
             <div className="flex-1">
@@ -167,7 +167,7 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLogoUrl('/icon.svg')}
+                    onClick={() => setLogoUrl('/logo.png')}
                     className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition"
                   >
                     Gunakan Logo Default SMKN 6

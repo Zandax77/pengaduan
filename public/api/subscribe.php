@@ -5,10 +5,25 @@
  * Digunakan oleh Service Worker & usePWAInstall pada Android / iOS Safari
  */
 
-header('Content-Type: application/json; charset=UTF-8');
-header('X-Content-Type-Options: nosniff');
+require_once __DIR__ . '/_bootstrap.php';
 
-require_once __DIR__ . '/../../app/Services/WebPushService.php';
+send_security_headers();
+
+$webPushPaths = [
+    __DIR__ . '/../../app/Services/WebPushService.php',
+    __DIR__ . '/../app/Services/WebPushService.php',
+];
+$webPushLoaded = false;
+foreach ($webPushPaths as $wpPath) {
+    if (is_file($wpPath)) {
+        require_once $wpPath;
+        $webPushLoaded = true;
+        break;
+    }
+}
+if (!$webPushLoaded) {
+    json_response(['status' => 'error', 'message' => 'Layanan WebPushService.php tidak ditemukan di server.'], 500);
+}
 
 // Pastikan method adalah POST atau DELETE
 $method = $_SERVER['REQUEST_METHOD'];
@@ -19,17 +34,8 @@ if (!in_array($method, ['POST', 'DELETE'])) {
     exit;
 }
 
-// Konfigurasi Database PDO (Sesuaikan kredensial di server Anda)
-$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
-$dbName = getenv('DB_NAME') ?: 'pengaduan_smkn6';
-$dbUser = getenv('DB_USER') ?: 'root';
-$dbPass = getenv('DB_PASS') ?: '';
-
 try {
-    $pdo = new PDO("mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4", $dbUser, $dbPass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
+    $pdo = get_pdo();
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(['status' => 'error', 'message' => 'Koneksi database gagal.']);

@@ -19,15 +19,15 @@ import { usePWA } from './hooks/usePWA';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useWebPush } from './hooks/useWebPush';
 import { soundEffects } from './utils/audio';
-import { 
-  DEFAULT_BRANDING 
+import {
+  DEFAULT_BRANDING
 } from './data/mockData';
-import { 
-  PengaduanItem, 
-  UserSession, 
-  StatusPengaduan, 
+import {
+  PengaduanItem,
+  UserSession,
+  StatusPengaduan,
   InAppNotification,
-  SchoolBranding 
+  SchoolBranding
 } from './types/pengaduan';
 import { RefreshCw, ShieldCheck } from 'lucide-react';
 
@@ -44,7 +44,11 @@ export default function App() {
   const [branding, setBranding] = useState<SchoolBranding>(() => {
     try {
       const saved = localStorage.getItem('smkn6_school_branding');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.logoUrl === '/icon.svg') parsed.logoUrl = DEFAULT_BRANDING.logoUrl;
+        return parsed;
+      }
     } catch (e) {
       console.warn('Failed to load branding:', e);
     }
@@ -86,14 +90,14 @@ export default function App() {
   }, [branding]);
 
   // PWA & Connectivity Hooks
-  const { 
-    isInstallable, 
-    isInstalled, 
-    isIOS, 
-    swRegistered, 
-    swUpdateAvailable, 
-    installApp, 
-    reloadAppForUpdate 
+  const {
+    isInstallable,
+    isInstalled,
+    isIOS,
+    swRegistered,
+    swUpdateAvailable,
+    installApp,
+    reloadAppForUpdate
   } = usePWA();
 
   const isOnline = useOnlineStatus();
@@ -335,7 +339,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen relative overflow-x-hidden font-sans selection:bg-blue-600 selection:text-white bg-slate-50/75 flex flex-col">
-      
+
       {/* Apple Liquid Glass Ambient Gradient Mesh Orbs */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div className="absolute -top-32 -left-32 w-[34rem] h-[34rem] bg-blue-500/15 rounded-full blur-3xl animate-blob-1"></div>
@@ -381,7 +385,7 @@ export default function App() {
       )}
 
       {/* Main Content View Switcher */}
-      <main className="flex-1 safe-bottom">
+      <div className="pt-20"><main className="flex-1 safe-bottom"><div className="max-w-7xl mx-auto w-full px-4">
         {/* TAB 1: FORM PENGADUAN (Tampilan Awal Publik) */}
         {activeTab === 'form' && (
           <FormPengaduan
@@ -446,7 +450,7 @@ export default function App() {
             onOpenBrandingModal={() => setBrandingModalOpen(true)}
           />
         )}
-      </main>
+      </div></main></div>
 
       {/* PWA Install Modal (Tailored for Android, iOS Safari & Desktop) */}
       <PWAInstallModal

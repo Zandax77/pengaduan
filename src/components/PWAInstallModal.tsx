@@ -57,8 +57,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
         {/* Header with SMKN 6 Branding */}
         <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 p-5 text-white flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-white/10 p-2 border border-white/20 backdrop-blur-sm flex items-center justify-center">
-              <img src="/icon.svg" alt="SMKN 6 Jember" className="w-full h-full object-contain" />
+            <div className="w-12 h-12 rounded-xl bg-white p-0.5 border border-white/40 shadow-sm flex items-center justify-center overflow-hidden">
+              <img src="/logo.png" alt="SMKN 6 Jember" className="w-full h-full object-contain" />
             </div>
             <div>
               <h3 className="text-lg font-bold leading-tight">Instal Portal Pengaduan SMKN 6</h3>

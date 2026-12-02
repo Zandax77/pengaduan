@@ -1,32 +1,44 @@
 # ==============================================================
-# .htaccess - SMKN 6 JEMBER PORTAL PENGADUAN PWA
-# Pengalihan HTTPS, MIME Types, Caching, & Keamanan
+# .htaccess - SMKN 6 JEMBER PORTAL PENGADUAN PWA (Hostinger hPanel)
+# Pengalihan HTTPS, API Routing PHP, SPA Fallback, MIME Types & Keamanan
 # ==============================================================
+
+Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # 1. Paksa HTTPS di Lingkungan Produksi
-  RewriteCond %{HTTPS} off
-  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # 1. Blokir akses langsung ke file konfigurasi sensitif & bootstrap internal
+  RewriteRule (^|/)(config(\.example)?\.php|_bootstrap\.php|\.env|.*\.sql)$ - [F,L,NC]
 
-  # 2. Penanganan Scope Service Worker & Routing Aplikasi
+  # 2. Paksa HTTPS di Lingkungan Produksi (aman di balik proxy LiteSpeed/Cloudflare)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+  # 3. Endpoint API (/api/auth/*, /api/admin/*, /api/gemini/*, /api/health) -> api/router.php
+  # File fisik seperti /api/pengaduan.php dan /api/subscribe.php tetap dilayani langsung
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^api/.*$ api/router.php [L,QSA]
+
+  # 4. Fallback SPA React (route non-file, non-folder, non-api -> index.html)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(.*)$ index.php [L,QSA]
+  RewriteCond %{REQUEST_URI} !^/api/ [NC]
+  RewriteRule ^(.*)$ index.html [L,QSA]
 </IfModule>
 
-# 3. MIME Types Resmi PWA
+# 5. MIME Types Resmi PWA
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
-  AddType application/javascript .js
+  AddType application/javascript .js .mjs
   AddType image/svg+xml .svg
   AddType image/png .png
 </IfModule>
 
-# 4. Header Keamanan Service Worker & Cache Control
+# 6. Header Keamanan Service Worker & Cache Control
 <IfModule mod_headers.c>
-  # Service Worker tidak boleh di-cache oleh browser selamanya (max-age 0 agar selalu memeriksa versi terbaru)
   <Files "service-worker.js">
     Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
     Header set Service-Worker-Allowed "/"
@@ -37,7 +49,6 @@
     Header set Access-Control-Allow-Origin "*"
   </Files>
 
-  # Header Keamanan Umum
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
   Header set X-XSS-Protection "1; mode=block"

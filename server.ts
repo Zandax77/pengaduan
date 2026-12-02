@@ -65,16 +65,22 @@ declare module 'express-session' {
 
 type AuthRequest = Request & { session: Request['session'] };
 const publicUser = (u: any) => ({ id: Number(u.id), username: u.username, namaLengkap: u.nama_lengkap, role: u.role, bidang: u.bidang });
+async function resolveSessionUser(req: AuthRequest) {
+  if (!req.session.user) return null;
+  const [rows]: any = await pool.execute('SELECT id, username, nama_lengkap, role, bidang, is_active FROM users WHERE id = ? LIMIT 1', [req.session.user.id]);
+  const activeUser = rows[0];
+  if (!activeUser || !activeUser.is_active) {
+    req.session.destroy(() => undefined);
+    return null;
+  }
+  const user = publicUser(activeUser);
+  req.session.user = user;
+  return user;
+}
 async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    if (!req.session.user) return res.status(401).json({ error: 'Silakan login terlebih dahulu.' });
-    const [rows]: any = await pool.execute('SELECT id, username, nama_lengkap, role, bidang, is_active FROM users WHERE id = ? LIMIT 1', [req.session.user.id]);
-    const activeUser = rows[0];
-    if (!activeUser || !activeUser.is_active) {
-      req.session.destroy(() => undefined);
-      return res.status(401).json({ error: 'Akun tidak aktif atau sesi telah berakhir.' });
-    }
-    req.session.user = publicUser(activeUser);
+    const user = await resolveSessionUser(req);
+    if (!user) return res.status(401).json({ error: 'Silakan login terlebih dahulu.' });
     next();
   } catch (error) { console.error('Session validation error:', error); res.status(500).json({ error: 'Gagal memvalidasi sesi.' }); }
 }
@@ -121,7 +127,15 @@ app.post('/api/auth/login', loginRateLimit, async (req, res) => {
   }
 });
 
-app.get('/api/auth/me', requireAuth, (req: AuthRequest, res) => res.json({ user: req.session.user || null }));
+app.get('/api/auth/me', async (req: AuthRequest, res) => {
+  try {
+    const user = await resolveSessionUser(req);
+    return res.json({ user });
+  } catch (error) {
+    console.error('Session check error:', error);
+    return res.status(500).json({ error: 'Gagal memeriksa sesi.' });
+  }
+});
 app.post('/api/auth/logout', (req: AuthRequest, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Gagal mengakhiri sesi.' });
@@ -138,23 +152,58 @@ app.get('/api/admin/users', requireAdmin, async (_req, res) => {
   } catch (error) { console.error(error); res.status(500).json({ error: 'Gagal mengambil data pengguna.' }); }
 });
 
+async function insertUserAccount(input: any) {
+  const { username, password, namaLengkap, role, bidang, email, telepon } = input || {};
+  const cleanUsername = String(username || '').trim().toLowerCase();
+  const cleanName = String(namaLengkap || '').trim();
+  const cleanRole = String(role || '').trim();
+  const cleanBidang = String(bidang || (cleanRole === 'petugas' ? '' : 'Semua')).trim();
+  if (!/^[a-z0-9._-]{3,50}$/.test(cleanUsername)) throw { status: 422, message: 'Username 3–50 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.' };
+  if (cleanName.length < 3 || cleanName.length > 100) throw { status: 422, message: 'Nama lengkap wajib diisi (3–100 karakter).' };
+  if (String(password || '').length < 10) throw { status: 422, message: 'Kata sandi minimal 10 karakter.' };
+  if (!validRole(cleanRole) || !validBidang(cleanBidang)) throw { status: 422, message: 'Peran atau bidang tidak valid.' };
+  if (cleanRole === 'petugas' && cleanBidang === 'Semua') throw { status: 422, message: 'Akun petugas wajib memiliki satu bidang tugas.' };
+  if (cleanRole !== 'petugas' && cleanBidang !== 'Semua') throw { status: 422, message: 'Admin dan Kepala Sekolah harus memiliki bidang Semua.' };
+  const hash = await bcrypt.hash(String(password), 12);
+  const [result]: any = await pool.execute(
+    'INSERT INTO users (username, password_hash, nama_lengkap, role, bidang, email, telepon, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
+    [cleanUsername, hash, cleanName, cleanRole, cleanBidang, email ? String(email).trim() : null, telepon ? String(telepon).trim() : null]
+  );
+  return result.insertId;
+}
+
 app.post('/api/admin/users', requireAdmin, async (req, res) => {
   try {
-    const { username, password, namaLengkap, role, bidang, email, telepon } = req.body || {};
-    const cleanUsername = String(username || '').trim().toLowerCase();
-    const cleanName = String(namaLengkap || '').trim();
-    if (!/^[a-z0-9._-]{3,50}$/.test(cleanUsername)) return res.status(422).json({ error: 'Username 3–50 karakter: huruf kecil, angka, titik, garis bawah, atau tanda hubung.' });
-    if (cleanName.length < 3 || cleanName.length > 100) return res.status(422).json({ error: 'Nama lengkap wajib diisi (3–100 karakter).' });
-    if (String(password || '').length < 10) return res.status(422).json({ error: 'Kata sandi minimal 10 karakter.' });
-    if (!validRole(role) || !validBidang(bidang)) return res.status(422).json({ error: 'Peran atau bidang tidak valid.' });
-    if (role === 'petugas' && bidang === 'Semua') return res.status(422).json({ error: 'Akun petugas wajib memiliki satu bidang tugas.' });
-    if (role !== 'petugas' && bidang !== 'Semua') return res.status(422).json({ error: 'Admin dan Kepala Sekolah harus memiliki bidang Semua.' });
-    const hash = await bcrypt.hash(String(password), 12);
-    const [result]: any = await pool.execute('INSERT INTO users (username, password_hash, nama_lengkap, role, bidang, email, telepon, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)', [cleanUsername, hash, cleanName, role, bidang, email ? String(email).trim() : null, telepon ? String(telepon).trim() : null]);
-    res.status(201).json({ success: true, id: result.insertId });
+    const id = await insertUserAccount(req.body);
+    res.status(201).json({ success: true, id });
   } catch (error: any) {
+    if (error?.status) return res.status(error.status).json({ error: error.message });
     if (error?.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Username sudah digunakan.' });
     console.error(error); res.status(500).json({ error: 'Gagal membuat akun.' });
+  }
+});
+
+app.post('/api/admin/users/bulk', requireAdmin, async (req, res) => {
+  try {
+    const items = Array.isArray(req.body?.users) ? req.body.users : [];
+    if (items.length === 0) return res.status(400).json({ error: 'Daftar pengguna CSV kosong.' });
+    if (items.length > 200) return res.status(422).json({ error: 'Maksimal 200 akun per unggahan.' });
+    let created = 0;
+    const errors: string[] = [];
+    for (let i = 0; i < items.length; i++) {
+      try {
+        await insertUserAccount(items[i]);
+        created++;
+      } catch (err: any) {
+        const label = items[i]?.username || `baris ${i + 1}`;
+        const msg = err?.code === 'ER_DUP_ENTRY' ? 'Username sudah digunakan' : (err?.message || 'Gagal menyimpan');
+        errors.push(`${label}: ${msg}`);
+      }
+    }
+    if (created === 0) return res.status(422).json({ error: errors[0] || 'Tidak ada akun yang berhasil dibuat.', errors });
+    res.status(201).json({ success: true, created, errors });
+  } catch (error) {
+    console.error(error); res.status(500).json({ error: 'Gagal memproses unggahan massal.' });
   }
 });
 

@@ -88,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-3 cursor-pointer group"
               onClick={() => setActiveTab('form')}
             >
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-900 via-indigo-900 to-blue-700 flex items-center justify-center shadow-md shadow-blue-900/20 text-white p-1.5 overflow-hidden border border-white/40 group-hover:scale-105 transition-all duration-300">
+              <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center shadow-md shadow-blue-900/15 p-0.5 overflow-hidden border border-slate-200/80 group-hover:scale-105 transition-all duration-300">
                 <img 
                   src={branding.logoUrl} 
                   alt={branding.namaSekolah} 
@@ -141,7 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Lacak Tiket</span>
               </button>
 
-              {/* Pamflet Panduan Sisi Klien */}
+
               <a
                 href="/pamflet-klien.html"
                 target="_blank"

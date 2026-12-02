@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Pamflet Panduan Penggunaan Portal Pengaduan - SMKN 6 Jember</title>
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --primary: #1e3a8a;
@@ -105,6 +108,7 @@
       color: white;
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
     }
+
     .btn-print:hover {
       background: #1d4ed8;
       transform: translateY(-1px);
@@ -115,6 +119,7 @@
       color: #f1f5f9;
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
+
     .btn-back:hover {
       background: rgba(255, 255, 255, 0.2);
     }
@@ -275,10 +280,25 @@
       margin-bottom: 14px;
     }
 
-    .pillar-card:nth-child(1) .pillar-icon { background: #eff6ff; color: #1d4ed8; }
-    .pillar-card:nth-child(2) .pillar-icon { background: #ecfdf5; color: #047857; }
-    .pillar-card:nth-child(3) .pillar-icon { background: #fef3c7; color: #b45309; }
-    .pillar-card:nth-child(4) .pillar-icon { background: #f3e8ff; color: #7e22ce; }
+    .pillar-card:nth-child(1) .pillar-icon {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .pillar-card:nth-child(2) .pillar-icon {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .pillar-card:nth-child(3) .pillar-icon {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .pillar-card:nth-child(4) .pillar-icon {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
 
     .pillar-title {
       font-size: 14px;
@@ -465,12 +485,36 @@
       border-top: 4px solid #2563eb;
     }
 
-    .category-card:nth-child(1) { border-top-color: #2563eb; } /* Sarpras */
-    .category-card:nth-child(2) { border-top-color: #ec4899; } /* BK */
-    .category-card:nth-child(3) { border-top-color: #f59e0b; } /* Kesiswaan */
-    .category-card:nth-child(4) { border-top-color: #8b5cf6; } /* Kurikulum */
-    .category-card:nth-child(5) { border-top-color: #06b6d4; } /* TU */
-    .category-card:nth-child(6) { border-top-color: #10b981; } /* Humas */
+    .category-card:nth-child(1) {
+      border-top-color: #2563eb;
+    }
+
+    /* Sarpras */
+    .category-card:nth-child(2) {
+      border-top-color: #ec4899;
+    }
+
+    /* BK */
+    .category-card:nth-child(3) {
+      border-top-color: #f59e0b;
+    }
+
+    /* Kesiswaan */
+    .category-card:nth-child(4) {
+      border-top-color: #8b5cf6;
+    }
+
+    /* Kurikulum */
+    .category-card:nth-child(5) {
+      border-top-color: #06b6d4;
+    }
+
+    /* TU */
+    .category-card:nth-child(6) {
+      border-top-color: #10b981;
+    }
+
+    /* Humas */
 
     .cat-head {
       display: flex;
@@ -527,10 +571,21 @@
       position: relative;
     }
 
-    .status-card.waiting { border-top: 4px solid #f59e0b; }
-    .status-card.verified { border-top: 4px solid #3b82f6; }
-    .status-card.processing { border-top: 4px solid #6366f1; }
-    .status-card.resolved { border-top: 4px solid #10b981; }
+    .status-card.waiting {
+      border-top: 4px solid #f59e0b;
+    }
+
+    .status-card.verified {
+      border-top: 4px solid #3b82f6;
+    }
+
+    .status-card.processing {
+      border-top: 4px solid #6366f1;
+    }
+
+    .status-card.resolved {
+      border-top: 4px solid #10b981;
+    }
 
     .status-pill {
       display: inline-block;
@@ -543,10 +598,25 @@
       width: fit-content;
     }
 
-    .status-card.waiting .status-pill { background: #fef3c7; color: #92400e; }
-    .status-card.verified .status-pill { background: #dbeafe; color: #1e40af; }
-    .status-card.processing .status-pill { background: #e0e7ff; color: #3730a3; }
-    .status-card.resolved .status-pill { background: #d1fae5; color: #065f46; }
+    .status-card.waiting .status-pill {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-card.verified .status-pill {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .status-card.processing .status-pill {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .status-card.resolved .status-pill {
+      background: #d1fae5;
+      color: #065f46;
+    }
 
     .status-name {
       font-size: 13px;
@@ -710,6 +780,7 @@
         font-size: 20pt !important;
         color: white !important;
       }
+
       .main-title span {
         color: #93c5fd !important;
         -webkit-text-fill-color: initial !important;
@@ -804,33 +875,44 @@
       .pillars-grid {
         grid-template-columns: 1fr 1fr;
       }
+
       .categories-grid {
         grid-template-columns: 1fr;
       }
+
       .status-roadmap {
         grid-template-columns: 1fr 1fr;
       }
+
       .privacy-grid {
         grid-template-columns: 1fr;
       }
+
       .pwa-box {
         grid-template-columns: 1fr;
       }
+
       .faq-grid {
         grid-template-columns: 1fr;
       }
+
       .main-title {
         font-size: 24px;
       }
-      .pamphlet-header, .pamphlet-body, .pamphlet-footer {
+
+      .pamphlet-header,
+      .pamphlet-body,
+      .pamphlet-footer {
         padding: 24px 20px;
       }
+
       .step-item {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
+
 <body>
 
   <!-- Floating Navigation / Action Bar (Hidden upon print) -->
@@ -848,7 +930,8 @@
       </a>
       <button onclick="window.print()" class="btn-action btn-print">
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
         </svg>
         Cetak / Simpan PDF
       </button>
@@ -865,7 +948,7 @@
         <div class="header-content">
           <div class="school-identity">
             <div class="school-logo-wrap">
-              <img src="/icon.svg" alt="Logo SMKN 6 Jember" onerror="this.src='/favicon.png'">
+              <img src="/logo.png" alt="Logo SMKN 6 Jember" onerror="this.src='/favicon.png'">
             </div>
             <div class="school-identity-text">
               <h2>SMK NEGERI 6 JEMBER</h2>
@@ -878,20 +961,30 @@
           </h1>
 
           <p class="header-subtext">
-            Sampaikan aspirasi, keluhan sarana prasarana, konsultasi BK (termasuk pencegahan bullying), kurikulum, kesiswaan, maupun layanan administrasi sekolah secara cepat, transparan, dan terjamin kerahasiaannya.
+            Sampaikan aspirasi, keluhan sarana prasarana, konsultasi BK (termasuk pencegahan bullying), kurikulum,
+            kesiswaan, maupun layanan administrasi sekolah secara cepat, transparan, dan terjamin kerahasiaannya.
           </p>
 
           <div class="header-meta-tags">
             <span class="meta-chip">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
               Untuk: Siswa • Guru • Wali Murid • Warga
             </span>
             <span class="meta-chip">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
               Fitur Laporan Anonim & Rahasia
             </span>
             <span class="meta-chip">
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
               Dukungan PWA (Android & iOS)
             </span>
           </div>
@@ -903,22 +996,26 @@
         <div class="pillar-card">
           <div class="pillar-icon">⚡</div>
           <div class="pillar-title">Mudah & Cepat</div>
-          <div class="pillar-desc">Tanpa perlu registrasi akun atau login yang rumit untuk melapor. Cukup buka portal langsung isi.</div>
+          <div class="pillar-desc">Tanpa perlu registrasi akun atau login yang rumit untuk melapor. Cukup buka portal
+            langsung isi.</div>
         </div>
         <div class="pillar-card">
           <div class="pillar-icon">🛡️</div>
           <div class="pillar-title">100% Terlindungi</div>
-          <div class="pillar-desc">Pilihan mode <strong>Anonim</strong> & <strong>Rahasia</strong> menjamin identitas pelapor tidak bocor ke publik.</div>
+          <div class="pillar-desc">Pilihan mode <strong>Anonim</strong> & <strong>Rahasia</strong> menjamin identitas
+            pelapor tidak bocor ke publik.</div>
         </div>
         <div class="pillar-card">
           <div class="pillar-icon">🔍</div>
           <div class="pillar-title">Lacak Real-Time</div>
-          <div class="pillar-desc">Setiap laporan memiliki <strong>Kode Tiket Unik</strong> untuk memantau tahapan penanganan oleh petugas.</div>
+          <div class="pillar-desc">Setiap laporan memiliki <strong>Kode Tiket Unik</strong> untuk memantau tahapan
+            penanganan oleh petugas.</div>
         </div>
         <div class="pillar-card">
           <div class="pillar-icon">💬</div>
           <div class="pillar-title">Tanggapan 2 Arah</div>
-          <div class="pillar-desc">Pelapor dapat berbalas pesan dan mengunggah tambahan klarifikasi langsung di lembar tiket.</div>
+          <div class="pillar-desc">Pelapor dapat berbalas pesan dan mengunggah tambahan klarifikasi langsung di lembar
+            tiket.</div>
         </div>
       </section>
 
@@ -941,10 +1038,13 @@
             <div class="step-content">
               <h4>Buka Portal Pengaduan & Pasang di Layar HP</h4>
               <p>
-                Buka tautan web portal pengaduan SMKN 6 Jember melalui browser Google Chrome (Android) atau Safari (iPhone). Anda dapat langsung mengklik tombol <strong>"Instal Aplikasi"</strong> agar portal terpasang di layar utama HP seperti aplikasi resmi tanpa perlu mendownload dari Play Store / App Store.
+                Buka tautan web portal pengaduan SMKN 6 Jember melalui browser Google Chrome (Android) atau Safari
+                (iPhone). Anda dapat langsung mengklik tombol <strong>"Instal Aplikasi"</strong> agar portal terpasang
+                di layar utama HP seperti aplikasi resmi tanpa perlu mendownload dari Play Store / App Store.
               </p>
               <div class="step-tips-box">
-                <strong>💡 Tips Hemat Kuota:</strong> Aplikasi PWA ini berukuran sangat ringan (&lt; 2 MB) dan dapat dibuka secara instan setiap saat.
+                <strong>💡 Tips Hemat Kuota:</strong> Aplikasi PWA ini berukuran sangat ringan (&lt; 2 MB) dan dapat
+                dibuka secara instan setiap saat.
               </div>
             </div>
           </div>
@@ -958,7 +1058,10 @@
             <div class="step-content">
               <h4>Pilih Kategori Bidang & Tulis Masalah Secara Jelas</h4>
               <p>
-                Pilih kategori yang tepat (Sarpras, Bimbingan Konseling, Kesiswaan, Kurikulum, Tata Usaha, atau Humas). Tulis judul yang singkat padat, lalu ceritakan rincian kejadian mencakup: <strong>Apa masalahnya</strong>, <strong>Di mana lokasi spesifiknya</strong> (misal: Lab RPL 2, Kantin Barat, Ruang Kelas X-TKR 1), dan <strong>Kapan kejadian berlangsung</strong>.
+                Pilih kategori yang tepat (Sarpras, Bimbingan Konseling, Kesiswaan, Kurikulum, Tata Usaha, atau Humas).
+                Tulis judul yang singkat padat, lalu ceritakan rincian kejadian mencakup: <strong>Apa
+                  masalahnya</strong>, <strong>Di mana lokasi spesifiknya</strong> (misal: Lab RPL 2, Kantin Barat,
+                Ruang Kelas X-TKR 1), dan <strong>Kapan kejadian berlangsung</strong>.
               </p>
             </div>
           </div>
@@ -975,8 +1078,10 @@
                 Pilih peran Anda (Siswa, Guru, Orang Tua / Wali, atau Masyarakat Umum). Tentukan sifat laporan Anda:
               </p>
               <div class="step-tips-box">
-                <strong>• Anonim:</strong> Nama dan kontak Anda sama sekali tidak tersimpan di database (100% aman untuk laporan sensitif seperti perundungan/bullying).<br>
-                <strong>• Rahasia:</strong> Nama Anda tercatat di sistem hanya untuk petugas berwenang dan pimpinan sekolah, tidak dipublikasikan ke orang lain.<br>
+                <strong>• Anonim:</strong> Nama dan kontak Anda sama sekali tidak tersimpan di database (100% aman untuk
+                laporan sensitif seperti perundungan/bullying).<br>
+                <strong>• Rahasia:</strong> Nama Anda tercatat di sistem hanya untuk petugas berwenang dan pimpinan
+                sekolah, tidak dipublikasikan ke orang lain.<br>
                 <strong>• Terbuka:</strong> Nama Anda ditampilkan bersama pengaduan.
               </div>
             </div>
@@ -991,7 +1096,9 @@
             <div class="step-content">
               <h4>Unggah Foto Bukti & Kirim Laporan</h4>
               <p>
-                Lampirkan foto pendukung melalui tombol <strong>Ambil Kamera Langsung</strong> atau <strong>Pilih dari Galeri</strong> (format JPG/PNG/WEBP, maksimal 5 MB). Foto yang jelas akan mempercepat waktu tanggap petugas. Setelah lengkap, tekan tombol <strong>"Kirim Pengaduan"</strong>.
+                Lampirkan foto pendukung melalui tombol <strong>Ambil Kamera Langsung</strong> atau <strong>Pilih dari
+                  Galeri</strong> (format JPG/PNG/WEBP, maksimal 5 MB). Foto yang jelas akan mempercepat waktu tanggap
+                petugas. Setelah lengkap, tekan tombol <strong>"Kirim Pengaduan"</strong>.
               </p>
             </div>
           </div>
@@ -1005,7 +1112,10 @@
             <div class="step-content">
               <h4>Simpan Kode Tiket & Pantau Perkembangannya</h4>
               <p>
-                Setelah terkirim, sistem akan memunculkan jendela konfirmasi dengan <strong>Kode Tiket Unik</strong> (Contoh: <code>SMKN6-2026-F982</code>). Tekan <strong>"Salin Kode Tiket"</strong>. Gunakan kode tersebut di menu <strong>Lacak Status</strong> untuk melihat riwayat tindakan penanganan dan berbalas pesan dengan petugas sekolah.
+                Setelah terkirim, sistem akan memunculkan jendela konfirmasi dengan <strong>Kode Tiket Unik</strong>
+                (Contoh: <code>SMKN6-2026-F982</code>). Tekan <strong>"Salin Kode Tiket"</strong>. Gunakan kode tersebut
+                di menu <strong>Lacak Status</strong> untuk melihat riwayat tindakan penanganan dan berbalas pesan
+                dengan petugas sekolah.
               </p>
             </div>
           </div>
@@ -1015,19 +1125,24 @@
         <div class="privacy-box">
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
             <span style="font-size: 24px;">🛡️</span>
-            <h4 style="font-size: 18px; font-weight: 800;">Jaminan Keamanan & Perlindungan Khusus Bimbingan Konseling (BK)</h4>
+            <h4 style="font-size: 18px; font-weight: 800;">Jaminan Keamanan & Perlindungan Khusus Bimbingan Konseling
+              (BK)</h4>
           </div>
           <p style="font-size: 13px; color: #a7f3d0; line-height: 1.6;">
-            SMK Negeri 6 Jember berkomitmen menciptakan lingkungan sekolah yang ramah, sehat, dan bebas dari tindakan perundungan (bullying), kekerasan fisik/verbal, serta intoleransi. Jika Anda atau teman Anda mengalami hal tersebut, jangan ragu untuk melapor melalui fitur <strong>Anonim / Rahasia</strong>.
+            SMK Negeri 6 Jember berkomitmen menciptakan lingkungan sekolah yang ramah, sehat, dan bebas dari tindakan
+            perundungan (bullying), kekerasan fisik/verbal, serta intoleransi. Jika Anda atau teman Anda mengalami hal
+            tersebut, jangan ragu untuk melapor melalui fitur <strong>Anonim / Rahasia</strong>.
           </p>
           <div class="privacy-grid">
             <div class="privacy-col">
               <h5>🔒 Tanpa Jejak Identitas</h5>
-              <p>Mode Anonim tidak mewajibkan pengisian nama atau nomor telepon sehingga kerahasiaan Anda terlindungi 100%.</p>
+              <p>Mode Anonim tidak mewajibkan pengisian nama atau nomor telepon sehingga kerahasiaan Anda terlindungi
+                100%.</p>
             </div>
             <div class="privacy-col">
               <h5>👥 Konseling Khusus BK</h5>
-              <p>Laporan BK langsung didisposisikan ke guru bimbingan konseling tersertifikasi dengan kode etik kerahasiaan profesional.</p>
+              <p>Laporan BK langsung didisposisikan ke guru bimbingan konseling tersertifikasi dengan kode etik
+                kerahasiaan profesional.</p>
             </div>
             <div class="privacy-col">
               <h5>⚖️ Perlindungan Saksi</h5>
@@ -1051,7 +1166,8 @@
             </div>
             <div class="category-title">Fasilitas & Sarana Prasarana</div>
             <div class="category-desc">
-              Kerusakan proyektor lab, kursi/meja kelas, AC, lampu padam, kran air toilet, fasilitas lab komputer, dan kebersihan lingkungan sekolah.
+              Kerusakan proyektor lab, kursi/meja kelas, AC, lampu padam, kran air toilet, fasilitas lab komputer, dan
+              kebersihan lingkungan sekolah.
             </div>
           </div>
 
@@ -1063,7 +1179,8 @@
             </div>
             <div class="category-title">Kedisiplinan & Konseling BK</div>
             <div class="category-desc">
-              Laporan perundungan (bullying), masalah kesehatan mental, kesulitan belajar, kendala pertemanan, dan konsultasi pribadi siswa.
+              Laporan perundungan (bullying), masalah kesehatan mental, kesulitan belajar, kendala pertemanan, dan
+              konsultasi pribadi siswa.
             </div>
           </div>
 
@@ -1075,7 +1192,8 @@
             </div>
             <div class="category-title">Kegiatan Siswa & Ekstrakurikuler</div>
             <div class="category-desc">
-              Pelaksanaan kegiatan OSIS, ekstra kurikuler, penertiban tata tertib, keamanan gerbang dan parkir kendaraan, serta lomba kejuruan.
+              Pelaksanaan kegiatan OSIS, ekstra kurikuler, penertiban tata tertib, keamanan gerbang dan parkir
+              kendaraan, serta lomba kejuruan.
             </div>
           </div>
 
@@ -1087,7 +1205,8 @@
             </div>
             <div class="category-title">Proses Belajar & Kurikulum</div>
             <div class="category-desc">
-              Jadwal pelajaran produktif, Ujian Kompetensi Keahlian (UKK), penempatan Praktik Kerja Lapangan (PKL/Magang), serta bimbingan materi mapel.
+              Jadwal pelajaran produktif, Ujian Kompetensi Keahlian (UKK), penempatan Praktik Kerja Lapangan
+              (PKL/Magang), serta bimbingan materi mapel.
             </div>
           </div>
 
@@ -1099,7 +1218,8 @@
             </div>
             <div class="category-title">Pelayanan Tata Usaha (TU)</div>
             <div class="category-desc">
-              Pengurusan surat keterangan aktif siswa, legalisir ijazah alumni, perbaikan data NISN/Dapodik, kartu pelajar, dan administrasi keuangan.
+              Pengurusan surat keterangan aktif siswa, legalisir ijazah alumni, perbaikan data NISN/Dapodik, kartu
+              pelajar, dan administrasi keuangan.
             </div>
           </div>
 
@@ -1111,7 +1231,8 @@
             </div>
             <div class="category-title">Humas & Hubungan Industri</div>
             <div class="category-desc">
-              Kerjasama dengan Dunia Usaha / Dunia Industri (DUDI), kunjungan industri, komunikasi paguyuban orang tua, dan masukan masyarakat umum.
+              Kerjasama dengan Dunia Usaha / Dunia Industri (DUDI), kunjungan industri, komunikasi paguyuban orang tua,
+              dan masukan masyarakat umum.
             </div>
           </div>
         </div>
@@ -1126,22 +1247,26 @@
           <div class="status-card waiting">
             <span class="status-pill">Tahap 1</span>
             <div class="status-name">Menunggu Verifikasi</div>
-            <div class="status-desc">Laporan baru terkirim dan sedang diperiksa kelengkapannya oleh admin/petugas piket sekolah.</div>
+            <div class="status-desc">Laporan baru terkirim dan sedang diperiksa kelengkapannya oleh admin/petugas piket
+              sekolah.</div>
           </div>
           <div class="status-card verified">
             <span class="status-pill">Tahap 2</span>
             <div class="status-name">Diterima & Disposisi</div>
-            <div class="status-desc">Laporan valid dan telah diserahkan ke penanggung jawab bidang terkait untuk tindak lanjut.</div>
+            <div class="status-desc">Laporan valid dan telah diserahkan ke penanggung jawab bidang terkait untuk tindak
+              lanjut.</div>
           </div>
           <div class="status-card processing">
             <span class="status-pill">Tahap 3</span>
             <div class="status-name">Sedang Ditangani</div>
-            <div class="status-desc">Tim teknisi atau petugas sedang mengeksekusi penanganan fisik atau mediasi di lapangan.</div>
+            <div class="status-desc">Tim teknisi atau petugas sedang mengeksekusi penanganan fisik atau mediasi di
+              lapangan.</div>
           </div>
           <div class="status-card resolved">
             <span class="status-pill">Tahap 4</span>
             <div class="status-name">Selesai Ditangani</div>
-            <div class="status-desc">Masalah telah terselesaikan. Pelapor dapat membaca catatan penyelesaian yang dilampirkan petugas.</div>
+            <div class="status-desc">Masalah telah terselesaikan. Pelapor dapat membaca catatan penyelesaian yang
+              dilampirkan petugas.</div>
           </div>
         </div>
 
@@ -1154,7 +1279,10 @@
         <div class="pwa-box">
           <div class="pwa-col">
             <h5>
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
               Untuk Pengguna Android (Chrome)
             </h5>
             <ol>
@@ -1167,13 +1295,18 @@
           </div>
           <div class="pwa-col">
             <h5>
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
               Untuk Pengguna iPhone / iPad (Safari)
             </h5>
             <ol>
               <li>Buka tautan portal pengaduan di browser <strong>Safari</strong> (bukan Chrome di iOS).</li>
-              <li>Tap tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah mengarah ke atas) di bilah bawah.</li>
-              <li>Gulir menu ke bawah lalu pilih opsi <strong>"Tambah ke Layar Utama"</strong> (Add to Home Screen).</li>
+              <li>Tap tombol <strong>Bagikan / Share</strong> (ikon kotak dengan panah mengarah ke atas) di bilah bawah.
+              </li>
+              <li>Gulir menu ke bawah lalu pilih opsi <strong>"Tambah ke Layar Utama"</strong> (Add to Home Screen).
+              </li>
               <li>Beri nama lalu tap <strong>"Tambah"</strong> (Add) di pojok kanan atas.</li>
               <li>Aplikasi siap dibuka dalam mode fullscreen tanpa bilah browser.</li>
             </ol>
@@ -1189,19 +1322,25 @@
         <div class="faq-grid">
           <div class="faq-item">
             <div class="faq-q">❓ Apakah saya harus membuat akun atau login terlebih dahulu?</div>
-            <div class="faq-a">Tidak. Pelapor publik (siswa, guru, wali murid, dan masyarakat) dapat langsung membuat aduan dan memantau tiket tanpa registrasi akun. Fitur login hanya diperuntukkan bagi petugas verifikator, pimpinan sekolah, dan admin.</div>
+            <div class="faq-a">Tidak. Pelapor publik (siswa, guru, wali murid, dan masyarakat) dapat langsung membuat
+              aduan dan memantau tiket tanpa registrasi akun. Fitur login hanya diperuntukkan bagi petugas verifikator,
+              pimpinan sekolah, dan admin.</div>
           </div>
           <div class="faq-item">
             <div class="faq-q">❓ Bagaimana jika saya lupa menyimpan Nomor Tiket?</div>
-            <div class="faq-a">Pastikan Anda mencatat atau screenshot nomor tiket saat pengaduan selesai dikirim. Jika menggunakan perangkat yang sama, sistem menyimpan riwayat notifikasi di ikon lonceng pada bilah atas portal.</div>
+            <div class="faq-a">Pastikan Anda mencatat atau screenshot nomor tiket saat pengaduan selesai dikirim. Jika
+              menggunakan perangkat yang sama, sistem menyimpan riwayat notifikasi di ikon lonceng pada bilah atas
+              portal.</div>
           </div>
           <div class="faq-item">
             <div class="faq-q">❓ Berapa lama waktu yang dibutuhkan sampai aduan selesai?</div>
-            <div class="faq-a">Setiap bidang memiliki Service Level Agreement (SLA) rata-rata 2 hingga 3 hari kerja tergantung tingkat kerusakan fisik atau kompleksitas koordinasi penanganan.</div>
+            <div class="faq-a">Setiap bidang memiliki Service Level Agreement (SLA) rata-rata 2 hingga 3 hari kerja
+              tergantung tingkat kerusakan fisik atau kompleksitas koordinasi penanganan.</div>
           </div>
           <div class="faq-item">
             <div class="faq-q">❓ Bisakah saya memberikan pesan balasan kepada petugas?</div>
-            <div class="faq-a">Bisa! Pada halaman Lacak Status tiket Anda, terdapat kolom "Tanggapan / Klarifikasi" di mana Anda dapat mengetik pesan balasan langsung kepada petugas penangan.</div>
+            <div class="faq-a">Bisa! Pada halaman Lacak Status tiket Anda, terdapat kolom "Tanggapan / Klarifikasi" di
+              mana Anda dapat mengetik pesan balasan langsung kepada petugas penangan.</div>
           </div>
         </div>
 
@@ -1229,4 +1368,5 @@
   </main>
 
 </body>
+
 </html>

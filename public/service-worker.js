@@ -4,7 +4,7 @@
  * Kebijakan Keamanan: Network-Only untuk data pribadi, sesi, & endpoint API sensitif.
  */
 
-const CACHE_NAME = 'smkn6-pengaduan-static-v1';
+const CACHE_NAME = 'smkn6-pengaduan-static-v2';
 const OFFLINE_URL = '/offline.html';
 
 // Daftar aset statis publik yang aman di-cache
@@ -13,7 +13,8 @@ const STATIC_ASSETS = [
   '/index.html',
   '/offline.html',
   '/manifest.webmanifest',
-  '/icon.svg',
+  '/logo.png',
+  '/favicon.png',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
   '/assets/icons/apple-touch-icon.png'

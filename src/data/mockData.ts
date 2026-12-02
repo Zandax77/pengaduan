@@ -4,6 +4,7 @@ export const DEFAULT_BRANDING: SchoolBranding = {
   namaSekolah: 'SMK Negeri 6 Jember',
   namaSingkat: 'SMKN 6 JEMBER',
   slogan: 'Portal Pengaduan & Layanan Aspirasi Terpadu',
+  namaKepalaSekolah: '',
   logoUrl: '/logo.png',
   alamat: '',
   kontakTelepon: '',

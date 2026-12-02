@@ -56,23 +56,76 @@ const PRESET_PROMPTS = [
   }
 ];
 
+const buildWelcomeText = (schoolName: string, principalName: string) => {
+  const sapaan = principalName ? `Kepala Sekolah ${principalName}` : 'Kepala Sekolah';
+  return `Selamat datang ${sapaan} di **Ruang Asisten AI Eksekutif ${schoolName}**.\n\nSaya didukung oleh model Google Gemini dengan data situasi pengaduan sekolah terkini. Saya siap mendampingi Kepala Sekolah dalam:\n- 📊 Merangkum tren pengaduan & evaluasi mutu sarpras/kesiswaan\n- 📝 Menyusun naskah disposisi resmi ke jajaran Wakil Kepala Sekolah\n- 🛡️ Mitigasi risiko reputasi sekolah & penanganan isu sensitif\n- 🏛️ Perumusan draf kebijakan strategis dan laporan ke Cabang Dinas Pendidikan.\n\nSilakan pilih topik cepat di bawah atau ajukan pertanyaan spesifik yang ingin dikonsultasikan.`;
+};
+
 export const ChatbotKepsek: React.FC<ChatbotKepsekProps> = ({
   pengaduanList,
   currentUser,
   branding,
   onOpenLoginModal
 }) => {
-  const [selectedModel, setSelectedModel] = useState<'gemini-3.8-flash' | 'gemini-3.5-flash-lite' | 'gemini-3.1-pro-preview'>('gemini-3.8-flash');
+  const [selectedModel, setSelectedModel] = useState<'gemini-3.6-flash' | 'gemini-3.5-flash-lite' | 'gemini-3.8-flash'>('gemini-3.6-flash');
   const [inputMessage, setInputMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fetchedPrincipalName, setFetchedPrincipalName] = useState('');
+  const [pendingRetryMessages, setPendingRetryMessages] = useState<ChatMessage[] | null>(null);
+
+  const principalName = (
+    (currentUser.role === 'kepala_sekolah' ? currentUser.namaLengkap : '') ||
+    branding.namaKepalaSekolah ||
+    fetchedPrincipalName
+  ).trim();
+
+  const kepsekLabel = principalName ? `Kepala Sekolah (${principalName})` : 'Kepala Sekolah';
+  const userSenderLabel =
+    currentUser.role === 'kepala_sekolah'
+      ? kepsekLabel
+      : currentUser.namaLengkap?.trim() || 'Administrator';
+
+  useEffect(() => {
+    if (currentUser.role !== 'admin' && currentUser.role !== 'kepala_sekolah') return;
+    if (currentUser.role === 'kepala_sekolah' && currentUser.namaLengkap.trim()) return;
+    if (branding.namaKepalaSekolah?.trim()) return;
+
+    let cancelled = false;
+    fetch('/api/kepsek/profile', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.namaLengkap) {
+          setFetchedPrincipalName(String(data.namaLengkap).trim());
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser.role, currentUser.namaLengkap, branding.namaKepalaSekolah]);
 
   // Persistent Chat History for Kepsek
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const initialPrincipal = (
+      (currentUser.role === 'kepala_sekolah' ? currentUser.namaLengkap : '') ||
+      branding.namaKepalaSekolah ||
+      ''
+    ).trim();
     try {
       const saved = localStorage.getItem('smkn6_kepsek_chat_history');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ChatMessage[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((m) =>
+            m.id === 'msg-welcome' || m.text.includes('Selamat datang Bapak Kepala Sekolah')
+              ? { ...m, text: buildWelcomeText(branding.namaSekolah, initialPrincipal) }
+              : m
+          );
+        }
+      }
     } catch (e) {
       console.warn('Failed to load chat history:', e);
     }
@@ -80,11 +133,26 @@ export const ChatbotKepsek: React.FC<ChatbotKepsekProps> = ({
       {
         id: 'msg-welcome',
         role: 'model',
-        text: `Selamat datang Bapak Kepala Sekolah di **Ruang Asisten AI Eksekutif ${branding.namaSekolah}**.\n\nSaya didukung oleh model Google Gemini dengan data situasi pengaduan sekolah terkini. Saya siap mendampingi Bapak dalam:\n- 📊 Merangkum tren pengaduan & evaluasi mutu sarpras/kesiswaan\n- 📝 Menyusun naskah disposisi resmi ke jajaran Wakil Kepala Sekolah\n- 🛡️ Mitigasi risiko reputasi sekolah & penanganan isu sensitif\n- 🏛️ Perumusan draf kebijakan strategis dan laporan ke Cabang Dinas Pendidikan.\n\nSilakan pilih topik cepat di bawah atau ajukan pertanyaan spesifik yang ingin Bapak konsultasikan.`,
+        text: buildWelcomeText(branding.namaSekolah, initialPrincipal),
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       }
     ];
   });
+
+  useEffect(() => {
+    setMessages((prev) => {
+      const nextWelcome = buildWelcomeText(branding.namaSekolah, principalName);
+      let changed = false;
+      const updated = prev.map((m) => {
+        if (m.id === 'msg-welcome' && m.text !== nextWelcome) {
+          changed = true;
+          return { ...m, text: nextWelcome };
+        }
+        return m;
+      });
+      return changed ? updated : prev;
+    });
+  }, [branding.namaSekolah, principalName]);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -128,34 +196,25 @@ Contoh Pengaduan Terkini:
 ${sampleReports}`;
   };
 
-  const handleSendMessage = async (textToSend?: string) => {
-    const content = (textToSend || inputMessage).trim();
-    if (!content || loading) return;
-
+  const requestAiReply = async (conversation: ChatMessage[]) => {
     setErrorMessage(null);
-    const userMsg: ChatMessage = {
-      id: `usr-${Date.now()}`,
-      role: 'user',
-      text: content,
-      timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-    };
-
-    const newMessages = [...messages, userMsg];
-    setMessages(newMessages);
-    setInputMessage('');
     setLoading(true);
+    setPendingRetryMessages(null);
 
     try {
       const complaintsContext = buildComplaintsContext();
-
-      // Multi-turn messages payload
-      const historyPayload = newMessages.map(m => ({
+      const nonWelcome = conversation.filter(
+        (m) => m.id !== 'msg-welcome' && !m.id.startsWith('welcome-')
+      );
+      const firstUserIndex = nonWelcome.findIndex((m) => m.role === 'user');
+      const historyPayload = (firstUserIndex >= 0 ? nonWelcome.slice(firstUserIndex) : nonWelcome).map((m) => ({
         role: m.role,
         text: m.text
       }));
 
       const res = await fetch('/api/gemini/chat', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: historyPayload,
@@ -164,7 +223,7 @@ ${sampleReports}`;
           systemInstruction: `Anda adalah Asisten Eksekutif Kepala Sekolah ${branding.namaSekolah} (${branding.namaSingkat}).
 Karakter Anda:
 - Penasihat manajemen pendidikan kejuruan senior, berwibawa, bijaksana, analitis, dan solutif.
-- Anda menyapa Kepala Sekolah dengan hormat ("Bapak Kepala Sekolah" atau "Pak Kepsek").
+- Anda menyapa Kepala Sekolah dengan hormat menggunakan jabatan atau namanya (${kepsekLabel}, tanpa menggunakan sapaan bergender seperti "Bapak" atau "Ibu").
 - Format jawaban Anda sangat terstruktur dengan tajuk/poin bernomor, rekomendasi operasional konkret, dan naskah disposisi siap pakai bila diminta.
 - Rujukan Anda mengacu pada situasi nyata di lingkungan ${branding.namaSekolah} dan regulasi vokasi Kemendikbudristek/Dinas Pendidikan Jawa Timur.`
         })
@@ -185,16 +244,38 @@ Karakter Anda:
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };
 
-      setMessages(prev => [...prev, aiMsg]);
-      // Play Apple Notification Chime
+      setMessages((prev) => [...prev, aiMsg]);
       soundEffects.playNotificationChime();
     } catch (err: unknown) {
       console.error('Chatbot error:', err);
       const msg = err instanceof Error ? err.message : 'Terjadi kendala jaringan saat menghubungi AI.';
       setErrorMessage(msg);
+      setPendingRetryMessages(conversation);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSendMessage = async (textToSend?: string) => {
+    const content = (textToSend || inputMessage).trim();
+    if (!content || loading) return;
+
+    const userMsg: ChatMessage = {
+      id: `usr-${Date.now()}`,
+      role: 'user',
+      text: content,
+      timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    };
+
+    const newMessages = [...messages, userMsg];
+    setMessages(newMessages);
+    setInputMessage('');
+    await requestAiReply(newMessages);
+  };
+
+  const handleRetryLastMessage = () => {
+    if (loading || !pendingRetryMessages) return;
+    requestAiReply(pendingRetryMessages);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -215,10 +296,12 @@ Karakter Anda:
       const resetMsg: ChatMessage = {
         id: `welcome-${Date.now()}`,
         role: 'model',
-        text: `Riwayat percakapan telah dibersihkan. Asisten Eksekutif siap membantu konsultasi baru Bapak Kepala Sekolah.`,
+        text: `Riwayat percakapan telah dibersihkan. Asisten Eksekutif siap membantu konsultasi baru ${kepsekLabel}.`,
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       };
       setMessages([resetMsg]);
+      setErrorMessage(null);
+      setPendingRetryMessages(null);
     }
   };
 
@@ -266,7 +349,7 @@ Karakter Anda:
                   Executive Suite • Gemini AI
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-900 border border-blue-200">
-                  Kepala Sekolah
+                  {kepsekLabel}
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1">
@@ -283,16 +366,16 @@ Karakter Anda:
             <div className="flex items-center p-1 bg-white/70 border border-slate-200/80 rounded-2xl backdrop-blur-xs text-xs font-semibold shadow-2xs">
               <button
                 type="button"
-                onClick={() => setSelectedModel('gemini-3.8-flash')}
+                onClick={() => setSelectedModel('gemini-3.6-flash')}
                 className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
-                  selectedModel === 'gemini-3.8-flash'
+                  selectedModel === 'gemini-3.6-flash'
                     ? 'bg-blue-900 text-white shadow-xs font-bold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
                 title="Model Standar untuk Analisis Umum & Rekomendasi (Disarankan)"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Gemini 3.8 Flash</span>
+                <span>Gemini 3.6 Flash</span>
               </button>
 
               <button
@@ -311,16 +394,16 @@ Karakter Anda:
 
               <button
                 type="button"
-                onClick={() => setSelectedModel('gemini-3.1-pro-preview')}
+                onClick={() => setSelectedModel('gemini-3.8-flash')}
                 className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 ${
-                  selectedModel === 'gemini-3.1-pro-preview'
+                  selectedModel === 'gemini-3.8-flash'
                     ? 'bg-blue-900 text-white shadow-xs font-bold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
                 }`}
-                title="Model Penalaran Lanjutan untuk Analisis Kompleks"
+                title="Model Terbaru untuk Analisis Kompleks"
               >
                 <Cpu className="w-3.5 h-3.5 text-purple-400" />
-                <span>Pro</span>
+                <span>3.8 Flash</span>
               </button>
             </div>
 
@@ -416,7 +499,7 @@ Karakter Anda:
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-[11px] text-slate-500 px-1">
                     <span className="font-bold text-slate-700">
-                      {isUser ? 'Bapak Kepala Sekolah' : 'Asisten Eksekutif AI'}
+                      {isUser ? userSenderLabel : 'Asisten Eksekutif AI'}
                     </span>
                     <span>•</span>
                     <span>{msg.timestamp}</span>
@@ -481,12 +564,15 @@ Karakter Anda:
           {errorMessage && (
             <div className="p-3 bg-red-50/90 border border-red-200 rounded-2xl text-xs text-red-700 flex items-center justify-between gap-2">
               <span>{errorMessage}</span>
-              <button
-                onClick={() => handleSendMessage()}
-                className="font-bold underline hover:text-red-900"
-              >
-                Coba Lagi
-              </button>
+              {pendingRetryMessages && (
+                <button
+                  type="button"
+                  onClick={handleRetryLastMessage}
+                  className="font-bold underline hover:text-red-900 shrink-0"
+                >
+                  Coba Lagi
+                </button>
+              )}
             </div>
           )}
 

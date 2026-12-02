@@ -368,24 +368,26 @@ export default function App() {
         onToggleSound={handleToggleSound}
       />
 
-      {/* Service Worker Update Toast */}
-      {swUpdateAvailable && (
-        <div className="liquid-glass-dark text-white text-xs sm:text-sm py-2 px-4 shadow-xl flex items-center justify-between sticky top-16 z-30 border-y border-white/20">
-          <div className="flex items-center gap-2">
-            <RefreshCw className="w-4 h-4 animate-spin text-amber-400" />
-            <span>Versi baru Portal Pengaduan {branding.namaSingkat} telah siap.</span>
-          </div>
-          <button
-            onClick={reloadAppForUpdate}
-            className="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition shadow-md"
-          >
-            Muat Ulang Aplikasi
-          </button>
-        </div>
-      )}
-
       {/* Main Content View Switcher */}
-      <div className="pt-20"><main className="flex-1 safe-bottom"><div className="max-w-7xl mx-auto w-full px-4">
+      <div className={isOnline ? 'pt-16' : 'pt-24'}>
+        {/* Service Worker Update Toast */}
+        {swUpdateAvailable && (
+          <div className="liquid-glass-dark text-white text-xs sm:text-sm py-2 px-4 shadow-xl flex items-center justify-between gap-2 border-y border-white/20">
+            <div className="flex items-center gap-2 min-w-0">
+              <RefreshCw className="w-4 h-4 animate-spin text-amber-400 shrink-0" />
+              <span className="truncate">Pembaruan Portal {branding.namaSingkat} tersedia.</span>
+            </div>
+            <button
+              type="button"
+              onClick={reloadAppForUpdate}
+              className="h-8 px-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-full text-xs transition shadow-md whitespace-nowrap shrink-0 flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Perbarui</span>
+            </button>
+          </div>
+        )}
+        <main className="flex-1 safe-bottom"><div className="max-w-7xl mx-auto w-full px-2 sm:px-4">
         {/* TAB 1: FORM PENGADUAN (Tampilan Awal Publik) */}
         {activeTab === 'form' && (
           <FormPengaduan

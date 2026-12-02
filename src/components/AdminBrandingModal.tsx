@@ -32,6 +32,7 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
   const [namaSekolah, setNamaSekolah] = useState(branding.namaSekolah);
   const [namaSingkat, setNamaSingkat] = useState(branding.namaSingkat);
   const [slogan, setSlogan] = useState(branding.slogan);
+  const [namaKepalaSekolah, setNamaKepalaSekolah] = useState(branding.namaKepalaSekolah || '');
   const [logoUrl, setLogoUrl] = useState(branding.logoUrl);
   const [alamat, setAlamat] = useState(branding.alamat);
   const [kontakTelepon, setKontakTelepon] = useState(branding.kontakTelepon);
@@ -59,6 +60,7 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
     setNamaSekolah(DEFAULT_BRANDING.namaSekolah);
     setNamaSingkat(DEFAULT_BRANDING.namaSingkat);
     setSlogan(DEFAULT_BRANDING.slogan);
+    setNamaKepalaSekolah(DEFAULT_BRANDING.namaKepalaSekolah || '');
     setLogoUrl(DEFAULT_BRANDING.logoUrl);
     setAlamat(DEFAULT_BRANDING.alamat);
     setKontakTelepon(DEFAULT_BRANDING.kontakTelepon);
@@ -71,6 +73,7 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
       namaSekolah: namaSekolah.trim() || DEFAULT_BRANDING.namaSekolah,
       namaSingkat: namaSingkat.trim() || DEFAULT_BRANDING.namaSingkat,
       slogan: slogan.trim() || DEFAULT_BRANDING.slogan,
+      namaKepalaSekolah: namaKepalaSekolah.trim(),
       logoUrl: logoUrl || DEFAULT_BRANDING.logoUrl,
       alamat: alamat.trim(),
       kontakTelepon: kontakTelepon.trim(),
@@ -208,18 +211,33 @@ export const AdminBrandingModal: React.FC<AdminBrandingModalProps> = ({
             </div>
           </div>
 
-          {/* Slogan */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Slogan / Subtitle Portal
-            </label>
-            <input
-              type="text"
-              value={slogan}
-              onChange={(e) => setSlogan(e.target.value)}
-              placeholder="Contoh: Portal Pengaduan & Layanan Aspirasi Terpadu"
-              className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
-            />
+          {/* Slogan & Nama Kepala Sekolah */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Slogan / Subtitle Portal
+              </label>
+              <input
+                type="text"
+                value={slogan}
+                onChange={(e) => setSlogan(e.target.value)}
+                placeholder="Contoh: Portal Pengaduan & Layanan Aspirasi Terpadu"
+                className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Nama Kepala Sekolah
+              </label>
+              <input
+                type="text"
+                value={namaKepalaSekolah}
+                onChange={(e) => setNamaKepalaSekolah(e.target.value)}
+                placeholder="Contoh: Dra. Wiwik Suprihatin, M.Pd."
+                className="w-full text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:bg-white focus:ring-2 focus:ring-blue-600 focus:outline-none"
+              />
+            </div>
           </div>
 
           {/* Address, Phone, Email */}

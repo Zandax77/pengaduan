@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Download,
   Bell,
@@ -16,7 +16,8 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
-  Users
+  Users,
+  ChevronDown
 } from 'lucide-react';
 import { UserSession, SchoolBranding } from '../types/pengaduan';
 
@@ -60,6 +61,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!userDropdownOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setUserDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [userDropdownOpen]);
 
   const isOfficerOrAdmin = currentUser.role !== 'pelapor';
   const isAdmin = currentUser.role === 'admin';
@@ -69,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     currentUser.role === 'admin' ? 'Admin' : currentUser.role === 'kepala_sekolah' ? 'Kepsek' : 'Petugas';
 
   const navBtnClass = (isActive: boolean, isSpecialAI = false) =>
-    `h-9 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all flex items-center justify-center gap-1.5 ${
+    `h-9 px-2.5 lg:px-3 rounded-full text-[11px] lg:text-xs font-semibold whitespace-nowrap shrink-0 transition-all flex items-center justify-center gap-1 lg:gap-1.5 ${
       isActive
         ? isSpecialAI
           ? 'bg-gradient-to-r from-amber-500 to-indigo-900 text-white shadow-sm'
@@ -113,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </div>
               <div className="min-w-0 hidden sm:block">
-                <span className="font-extrabold text-sm lg:text-base text-slate-900 tracking-tight leading-tight block truncate max-w-[140px] lg:max-w-[180px]">
+                <span className="font-extrabold text-sm lg:text-base text-slate-900 tracking-tight leading-tight block truncate max-w-[105px] lg:max-w-[170px]">
                   {branding.namaSingkat}
                 </span>
                 <p className="text-[11px] text-slate-500 font-medium hidden xl:block truncate max-w-[190px]">
@@ -125,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Desktop Navigation Pills (iOS Icon-Dominant) */}
             <nav
               aria-label="Navigasi utama"
-              className="hidden md:flex items-center gap-1 p-1 bg-white/55 border border-white/80 rounded-full backdrop-blur-md shadow-2xs shrink-0"
+              className="hidden md:flex items-center gap-0.5 lg:gap-1 p-1 bg-white/55 border border-white/80 rounded-full backdrop-blur-md shadow-2xs shrink-0"
             >
               <button
                 type="button"
@@ -135,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label="Buat Pengaduan"
               >
                 <FilePlus2 className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline">Aduan</span>
+                <span>Aduan</span>
               </button>
 
               <button
@@ -146,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label="Lacak Tiket"
               >
                 <Search className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline">Lacak</span>
+                <span>Lacak</span>
               </button>
 
               {isOfficerOrAdmin && (
@@ -158,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Dashboard Petugas"
                 >
                   <LayoutGrid className="w-4 h-4 shrink-0" />
-                  <span className="hidden lg:inline">Dasbor</span>
+                  <span>Dasbor</span>
                 </button>
               )}
 
@@ -171,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Asisten AI Kepala Sekolah"
                 >
                   <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === 'kepsek-ai' ? 'text-amber-300' : 'text-amber-500'}`} />
-                  <span className="hidden lg:inline">AI</span>
+                  <span>AI</span>
                 </button>
               )}
 
@@ -184,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-label="Panduan PWA & Sistem"
                 >
                   <HelpCircle className={`w-4 h-4 shrink-0 ${activeTab === 'guide' ? 'text-amber-300' : 'text-amber-500'}`} />
-                  <span className="hidden lg:inline">Panduan</span>
+                  <span>Panduan</span>
                 </button>
               )}
             </nav>
@@ -209,12 +229,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenInstallModal}
-                  className="h-9 w-9 xl:w-auto xl:px-3.5 rounded-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-semibold shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                  className="h-9 w-9 lg:w-auto lg:px-3.5 rounded-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-semibold shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
                   title={isIOS ? 'Pasang Aplikasi di iOS' : 'Instal Aplikasi PWA'}
                   aria-label={isIOS ? 'Pasang Aplikasi di iOS' : 'Instal Aplikasi PWA'}
                 >
                   <Download className="w-4 h-4 shrink-0" />
-                  <span className="hidden xl:inline">{isIOS ? 'iOS' : 'Instal'}</span>
+                  <span className="hidden lg:inline">{isIOS ? 'iOS' : 'Instal'}</span>
                 </button>
               )}
 
@@ -245,65 +265,104 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="hidden sm:inline">Masuk</span>
                 </button>
               ) : (
-                <div className="relative shrink-0">
+                <>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={onOpenBrandingModal}
+                      className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center bg-amber-50/90 hover:bg-amber-100 text-amber-800 border border-amber-200/80 shadow-2xs transition shrink-0"
+                      title="Nama & Logo Sekolah"
+                      aria-label="Nama & Logo Sekolah"
+                    >
+                      <Building2 className="w-4 h-4 text-amber-600 shrink-0" />
+                    </button>
+                  )}
+
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={onOpenUserManagement}
+                      className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center bg-blue-50/90 hover:bg-blue-100 text-blue-900 border border-blue-200/80 shadow-2xs transition shrink-0"
+                      title="Kelola Pengguna"
+                      aria-label="Kelola Pengguna"
+                    >
+                      <Users className="w-4 h-4 shrink-0" />
+                    </button>
+                  )}
+
+                  <div ref={dropdownRef} className="relative shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                      className="h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-1.5 bg-blue-50/90 border border-blue-200/80 hover:bg-blue-100/90 text-xs font-semibold text-blue-950 shadow-2xs transition whitespace-nowrap shrink-0"
+                      title={`${currentUser.namaLengkap} (${roleShortLabel})`}
+                      aria-label="Menu Profil"
+                      aria-expanded={userDropdownOpen}
+                      aria-haspopup="menu"
+                    >
+                      <UserCheck className="w-4 h-4 text-blue-700 shrink-0" />
+                      <span className="text-[11px] bg-blue-900 text-white px-2 py-0.5 rounded-full font-bold hidden sm:inline">
+                        {roleShortLabel}
+                      </span>
+                      <ChevronDown className={`w-3.5 h-3.5 text-blue-700 hidden md:inline transition-transform ${userDropdownOpen ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {userDropdownOpen && (
+                      <div
+                        className="absolute right-0 mt-2 w-60 liquid-glass-card rounded-2xl py-2 z-50 text-xs animate-scale-up"
+                        onClick={() => setUserDropdownOpen(false)}
+                      >
+                        <div className="px-3.5 py-2 border-b border-slate-200/60">
+                          <p className="font-bold text-slate-900 truncate">{currentUser.namaLengkap}</p>
+                          <p className="text-[11px] text-slate-500 capitalize truncate">
+                            {currentUser.role.replace('_', ' ')} {currentUser.bidang ? `• ${currentUser.bidang}` : ''}
+                          </p>
+                        </div>
+
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={onOpenBrandingModal}
+                            className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-amber-50/80 text-amber-900 font-semibold border-b border-slate-200/60 transition"
+                          >
+                            <Building2 className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span>Nama &amp; Logo Sekolah</span>
+                          </button>
+                        )}
+
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={onOpenUserManagement}
+                            className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-blue-50/80 text-blue-900 font-semibold border-b border-slate-200/60 transition"
+                          >
+                            <Users className="w-4 h-4 shrink-0" />
+                            <span>Kelola Pengguna</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={onLogout}
+                          className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-red-50/80 text-red-700 font-semibold transition"
+                        >
+                          <LogOut className="w-4 h-4 shrink-0" />
+                          <span>Keluar</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-1.5 bg-blue-50/90 border border-blue-200/80 hover:bg-blue-100/90 text-xs font-semibold text-blue-950 shadow-2xs transition whitespace-nowrap shrink-0"
-                    title={`${currentUser.namaLengkap} (${roleShortLabel})`}
-                    aria-label="Menu Profil"
+                    onClick={onLogout}
+                    className="hidden lg:flex w-9 h-9 rounded-full items-center justify-center bg-red-50/90 hover:bg-red-100 text-red-700 border border-red-200/80 shadow-2xs transition shrink-0"
+                    title="Keluar"
+                    aria-label="Keluar"
                   >
-                    <UserCheck className="w-4 h-4 text-blue-700 shrink-0" />
-                    <span className="text-[11px] bg-blue-900 text-white px-2 py-0.5 rounded-full font-bold hidden sm:inline">
-                      {roleShortLabel}
-                    </span>
+                    <LogOut className="w-4 h-4 shrink-0" />
                   </button>
-
-                  {userDropdownOpen && (
-                    <div
-                      className="absolute right-0 mt-2 w-60 liquid-glass-card rounded-2xl py-2 z-50 text-xs animate-scale-up"
-                      onClick={() => setUserDropdownOpen(false)}
-                    >
-                      <div className="px-3.5 py-2 border-b border-slate-200/60">
-                        <p className="font-bold text-slate-900 truncate">{currentUser.namaLengkap}</p>
-                        <p className="text-[11px] text-slate-500 capitalize truncate">
-                          {currentUser.role.replace('_', ' ')} {currentUser.bidang ? `• ${currentUser.bidang}` : ''}
-                        </p>
-                      </div>
-
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={onOpenBrandingModal}
-                          className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-amber-50/80 text-amber-900 font-semibold border-b border-slate-200/60 transition"
-                        >
-                          <Building2 className="w-4 h-4 text-amber-600 shrink-0" />
-                          <span>Nama &amp; Logo Sekolah</span>
-                        </button>
-                      )}
-
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={onOpenUserManagement}
-                          className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-blue-50/80 text-blue-900 font-semibold border-b border-slate-200/60 transition"
-                        >
-                          <Users className="w-4 h-4 shrink-0" />
-                          <span>Kelola Pengguna</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={onLogout}
-                        className="w-full text-left px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-red-50/80 text-red-700 font-semibold transition"
-                      >
-                        <LogOut className="w-4 h-4 shrink-0" />
-                        <span>Keluar</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
+                </>
               )}
 
               {/* Mobile Hamburger */}

@@ -14,6 +14,7 @@ export interface SchoolBranding {
   namaSekolah: string;
   namaSingkat: string;
   slogan: string;
+  namaKepalaSekolah?: string;
   logoUrl: string;
   alamat: string;
   kontakTelepon: string;

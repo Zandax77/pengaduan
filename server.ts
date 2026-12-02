@@ -1,4 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
+import { createServer as createHttpServer } from 'http';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -244,19 +245,46 @@ app.get('/api/access/scope', requireAuth, (req: AuthRequest, res) => {
   res.json({ role: user.role, bidang: user.role === 'petugas' ? user.bidang : 'Semua' });
 });
 
+app.get('/api/kepsek/profile', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const user = req.session.user!;
+    if (!['admin', 'kepala_sekolah'].includes(user.role)) return res.status(403).json({ error: 'Akses ditolak.' });
+    if (user.role === 'kepala_sekolah') return res.json({ namaLengkap: user.namaLengkap });
+    const [rows]: any = await pool.execute("SELECT nama_lengkap FROM users WHERE role = 'kepala_sekolah' AND is_active = 1 ORDER BY id ASC LIMIT 1");
+    res.json({ namaLengkap: rows[0]?.nama_lengkap || '' });
+  } catch (error) {
+    console.error('Kepsek profile error:', error);
+    res.status(500).json({ error: 'Gagal memuat nama kepala sekolah.' });
+  }
+});
+
 // Gemini client is created lazily so the app can start without an AI key.
-const createGeminiClient = () => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, httpOptions: { headers: { 'User-Agent': 'portal-pengaduan-smkn6-jember' } } });
+const createGeminiClient = () => new GoogleGenAI({ apiKey: (process.env.GEMINI_API_KEY || '').trim(), httpOptions: { timeout: 15000, headers: { 'User-Agent': 'portal-pengaduan-smkn6-jember' } } });
 app.post('/api/gemini/chat', requireAuth, async (req, res) => {
   try {
     const { messages, model, systemInstruction, complaintsContext } = req.body;
     if (!messages || !Array.isArray(messages) || messages.length === 0) return res.status(400).json({ error: 'Messages array is required.' });
-    if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'GEMINI_API_KEY belum dikonfigurasi pada server.' });
+    if (!(process.env.GEMINI_API_KEY || '').trim()) return res.status(503).json({ error: 'GEMINI_API_KEY belum dikonfigurasi pada server.' });
     const user = (req as AuthRequest).session.user;
     if (!user || !['admin', 'kepala_sekolah'].includes(user.role)) return res.status(403).json({ error: 'Asisten AI hanya tersedia untuk Kepala Sekolah dan Administrator.' });
     const basePrompt = systemInstruction || 'Anda adalah Asisten Eksekutif Kepala Sekolah SMK Negeri 6 Jember. Berikan analisis pengaduan, evaluasi urgensi, draf disposisi, dan rekomendasi kebijakan secara formal, santun, terstruktur, dan solutif.';
     const ai = createGeminiClient();
-    const contents = messages.map((m: { role: string; text: string }) => ({ role: m.role === 'model' || m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.text || '') }] }));
-    const candidates = Array.from(new Set([model || 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest']));
+    const mapped = messages
+      .filter((m: { text?: string }) => String(m?.text || '').trim().length > 0)
+      .map((m: { role: string; text: string }) => ({ role: m.role === 'model' || m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.text) }] }));
+    const firstUserIdx = mapped.findIndex((m: { role: string }) => m.role === 'user');
+    const contents = firstUserIdx >= 0 ? mapped.slice(firstUserIdx) : mapped;
+    if (contents.length === 0) return res.status(400).json({ error: 'Pesan pengguna tidak boleh kosong.' });
+    const candidates = Array.from(new Set([
+      model || 'gemini-3.6-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.7-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-flash-lite-latest'
+    ]));
     for (const candidate of candidates) {
       try {
         const response = await ai.models.generateContent({ model: candidate, contents, config: { systemInstruction: complaintsContext ? `${basePrompt}\n\nDATA PENGADUAN:\n${complaintsContext}` : basePrompt } });
@@ -275,14 +303,22 @@ async function startServer() {
   // Fail fast for a misconfigured database rather than silently using demo accounts.
   try { await pool.query('SELECT 1'); }
   catch (error) { console.error('Koneksi MySQL gagal. Periksa DB_HOST, DB_NAME, DB_USER, DB_PASS.', error); process.exit(1); }
+  const httpServer = createHttpServer(app);
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({ server: { middlewareMode: true }, appType: 'spa' });
+    const hmrDisabled = process.env.DISABLE_HMR === 'true';
+    const vite = await createViteServer({
+      server: {
+        middlewareMode: true,
+        hmr: hmrDisabled ? false : { server: httpServer }
+      },
+      appType: 'spa'
+    });
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve(__dirname, 'dist')));
     app.get('*', (_req, res) => res.sendFile(path.resolve(__dirname, 'dist', 'index.html')));
   }
-  app.listen(port, () => console.log(`Portal Pengaduan SMKN 6 Jember berjalan pada port ${port}`));
+  httpServer.listen(port, () => console.log(`Portal Pengaduan SMKN 6 Jember berjalan pada port ${port}`));
 }
 startServer();

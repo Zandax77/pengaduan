@@ -217,16 +217,16 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
           <p className="text-xs sm:text-sm text-slate-200 mt-2 leading-relaxed">
             Laporan Anda langsung didistribusikan ke bagian berwenang (Sarpras, Kesiswaan, Kurikulum, BK, Humas, TU) serta dipantau langsung oleh pimpinan sekolah.
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <a
               href="/pamflet-klien.html"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-semibold backdrop-blur-md transition-all shadow-2xs hover:scale-102"
+              className="h-9 inline-flex items-center gap-2 px-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-semibold backdrop-blur-md transition-all shadow-2xs whitespace-nowrap"
               title="Buka atau Cetak Pamflet Panduan Penggunaan Portal Pengaduan"
             >
-              <BookOpen className="w-3.5 h-3.5 text-amber-300" />
-              <span>Buka Pamflet Panduan (Siap Cetak / PDF)</span>
+              <BookOpen className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>Panduan</span>
             </a>
           </div>
         </div>
@@ -562,14 +562,14 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/50 rounded-xl text-center transition flex flex-col items-center justify-center gap-2 group active:scale-98"
+                className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl text-center transition flex flex-col items-center justify-center gap-2 group active:scale-98 min-h-[112px]"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-700 flex items-center justify-center transition">
-                  <ImageIcon className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-2xl bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 flex items-center justify-center transition shadow-2xs">
+                  <ImageIcon className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-800">Pilih dari Galeri Ponsel</p>
-                  <p className="text-[10px] text-slate-500">Pilih berkas gambar yang tersimpan</p>
+                  <p className="text-xs font-bold text-slate-800">Galeri</p>
+                  <p className="text-[10px] text-slate-500">Pilih foto tersimpan</p>
                 </div>
               </button>
 
@@ -577,14 +577,14 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
               <button
                 type="button"
                 onClick={() => setCameraModalOpen(true)}
-                className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/50 rounded-xl text-center transition flex flex-col items-center justify-center gap-2 group active:scale-98"
+                className="p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/50 rounded-2xl text-center transition flex flex-col items-center justify-center gap-2 group active:scale-98 min-h-[112px]"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-100 group-hover:bg-blue-100 text-slate-600 group-hover:text-blue-700 flex items-center justify-center transition">
-                  <Camera className="w-5 h-5" />
+                <div className="w-11 h-11 rounded-2xl bg-slate-100 group-hover:bg-blue-100 text-slate-700 group-hover:text-blue-700 flex items-center justify-center transition shadow-2xs">
+                  <Camera className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-800">Ambil Foto dengan Kamera</p>
-                  <p className="text-[10px] text-slate-500">Buka kamera langsung di aplikasi</p>
+                  <p className="text-xs font-bold text-slate-800">Kamera</p>
+                  <p className="text-[10px] text-slate-500">Ambil foto langsung</p>
                 </div>
               </button>
             </div>
@@ -611,11 +611,11 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
                 <button
                   type="button"
                   onClick={handleRemovePhoto}
-                  className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-md active:scale-95 transition"
+                  className="h-9 px-3 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md active:scale-95 transition whitespace-nowrap shrink-0"
                   title="Hapus foto ini"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  <span>Hapus Foto</span>
+                  <Trash2 className="w-4 h-4 shrink-0" />
+                  <span>Hapus</span>
                 </button>
               </div>
             </div>
@@ -640,28 +640,28 @@ export const FormPengaduan: React.FC<FormPengaduanProps> = ({
 
         {/* Submit Button */}
         <div className="pt-2">
-          <button
-            type="submit"
-            disabled={isSubmitting || !isOnline}
-            className="w-full py-3.5 px-6 bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 hover:from-blue-800 hover:to-indigo-800 text-white text-sm sm:text-base font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-99"
-          >
-            {isSubmitting ? (
-              <>
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>Mengirimkan Pengaduan ke Sistem...</span>
-              </>
-            ) : !isOnline ? (
-              <>
-                <WifiOff className="w-5 h-5" />
-                <span>Pengiriman Memerlukan Koneksi Internet</span>
-              </>
-            ) : (
-              <>
-                <UploadCloud className="w-5 h-5" />
-                <span>Kirim Pengaduan Sekarang</span>
-              </>
-            )}
-          </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || !isOnline}
+                className="w-full h-12 px-6 bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-800 hover:from-blue-800 hover:to-indigo-800 text-white text-sm font-bold rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-99"
+              >
+                {isSubmitting ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></div>
+                    <span>Mengirim...</span>
+                  </>
+                ) : !isOnline ? (
+                  <>
+                    <WifiOff className="w-5 h-5 shrink-0" />
+                    <span>Offline</span>
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud className="w-5 h-5 shrink-0" />
+                    <span>Kirim Pengaduan</span>
+                  </>
+                )}
+              </button>
           <p className="text-center text-[11px] text-slate-400 mt-2">
             Dengan mengirimkan laporan, Anda menyetujui penanganan laporan oleh Satgas Pengaduan SMKN 6 Jember.
           </p>

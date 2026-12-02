@@ -135,10 +135,10 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
           </div>
           <button
             type="submit"
-            className="py-3 px-6 liquid-glass-btn text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2"
+            className="h-11 px-5 liquid-glass-btn text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md transition flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
-            <Search className="w-4 h-4" />
-            <span>Lacak Status</span>
+            <Search className="w-4 h-4 shrink-0" />
+            <span>Lacak</span>
           </button>
         </form>
 
@@ -190,12 +190,13 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
               <div className="flex items-center gap-2">
                 {getStatusBadge(selectedTicket.status)}
                 <button
+                  type="button"
                   onClick={() => onRequestPushForTicket(selectedTicket.nomorTiket)}
-                  className="p-2 text-blue-900 hover:bg-blue-50 border border-blue-200 rounded-lg text-xs font-semibold flex items-center gap-1 transition"
-                  title="Dapatkan notifikasi jika tiket ini diperbarui"
+                  className="w-9 h-9 rounded-full text-blue-900 hover:bg-blue-50 border border-blue-200 flex items-center justify-center transition shrink-0"
+                  title="Aktifkan notifikasi pembaruan tiket ini"
+                  aria-label="Notifikasi Tiket"
                 >
                   <Bell className="w-4 h-4 text-blue-700" />
-                  <span className="hidden sm:inline">Notifikasi</span>
                 </button>
               </div>
             </div>
@@ -367,10 +368,12 @@ export const TrackingTiket: React.FC<TrackingTiketProps> = ({
               <button
                 type="submit"
                 disabled={!replyMessage.trim()}
-                className="py-2.5 px-4 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition disabled:opacity-40 flex items-center gap-1.5 shrink-0"
+                className="h-10 w-10 sm:w-auto sm:px-4 bg-blue-900 hover:bg-blue-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition disabled:opacity-40 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
+                title="Kirim Tanggapan"
+                aria-label="Kirim Tanggapan"
               >
-                <Send className="w-4 h-4" />
-                <span className="hidden sm:inline">Kirim Tanggapan</span>
+                <Send className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Kirim</span>
               </button>
             </form>
           </div>

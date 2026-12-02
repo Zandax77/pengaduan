@@ -4,7 +4,7 @@
  * Kebijakan Keamanan: Network-Only untuk data pribadi, sesi, & endpoint API sensitif.
  */
 
-const CACHE_NAME = 'smkn6-pengaduan-static-v2';
+const CACHE_NAME = 'smkn6-pengaduan-static-v3';
 const OFFLINE_URL = '/offline.html';
 
 // Daftar aset statis publik yang aman di-cache
@@ -19,6 +19,18 @@ const STATIC_ASSETS = [
   '/assets/icons/icon-512.png',
   '/assets/icons/apple-touch-icon.png'
 ];
+
+// Identifikasi permintaan modul Vite dev server yang tidak boleh di-cache
+function isViteDevRequest(url) {
+  const path = url.pathname;
+  return (
+    path.startsWith('/src/') ||
+    path.startsWith('/node_modules/') ||
+    path.startsWith('/@') ||
+    url.searchParams.has('v') ||
+    url.searchParams.has('t')
+  );
+}
 
 // Identifikasi URL sensitif yang TIDAK BOLEH disimpan dalam cache
 function isSensitiveRequest(url) {
@@ -71,6 +83,11 @@ self.addEventListener('fetch', (event) => {
 
   // Hanya proses method GET
   if (request.method !== 'GET') {
+    return;
+  }
+
+  // Jangan intersep atau cache modul Vite dev server agar versi React tidak tercampur
+  if (isViteDevRequest(url)) {
     return;
   }
 
